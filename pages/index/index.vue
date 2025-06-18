@@ -1,52 +1,224 @@
 <template>
-	<view class="content">
-		<image class="logo" src="https://sns-poki-1251524319.cos.ap-shanghai.myqcloud.com/slytherin/e3457361318c4381820b04aab6376958.png"></image>
-		<view class="text-area">
-			<text class="title">{{title}}</text>
-		</view>
-	</view>
+  <view class="container">
+    <!-- 使用全局导航栏组件 -->
+    <NavBar ref="navBarRef" />
+    
+    <!-- 主体内容容器 -->
+    <view class="content-wrapper" :style="{ paddingTop: navHeight + 'px' }">
+      <!-- 平台标题 -->
+      <view class="platform-title">
+        EAI英语写作平台小助手
+      </view>
+      
+      <!-- 头像区域 -->
+      <view class="avatar-section">
+        <view class="avatar-circle">
+          <view class="cloud-placeholder">☁️</view>
+        </view>
+        <text class="brand-name">SEECODER</text>
+      </view>
+      
+      <!-- 菜单列表 -->
+      <view class="menu-list">
+        <view class="menu-item" @click="navigateTo('/pages/checkin/index')">
+          <text class="menu-text">课堂签到</text>
+          <text class="arrow">></text>
+        </view>
+        <view class="menu-item" @click="navigateTo('/pages/homework/index')">
+          <text class="menu-text">我的作业</text>
+          <text class="arrow">></text>
+        </view>
+        <view class="menu-item" @click="navigateTo('/pages/profile/index')">
+          <text class="menu-text">个人中心</text>
+          <text class="arrow">></text>
+        </view>
+        <view class="menu-item" @click="openAboutModal">
+          <text class="menu-text">关于我们</text>
+          <text class="arrow">></text>
+        </view>
+      </view>
+    </view>
+	<!-- 关于我们弹窗 -->
+	<AboutModal 
+	  v-model:visible="aboutModalVisible" 
+	  @close="onAboutModalClose"
+	/>
+  </view>
 </template>
 
-<script>
-	export default {
-		data() {
-			return {
-				title: 'SEECODER EAI GROUP'
-			}
-		},
-		onLoad() {
+<script setup>
+import { ref, onMounted, nextTick } from 'vue'
+import NavBar from '../components/NavBar/NavBar.vue'
+import AboutModal from '../components/About/AboutModal/AboutModal.vue'
 
-		},
-		methods: {
+// 导航栏高度
+const navHeight = ref(0)
+const navBarRef = ref(null)
 
-		}
-	}
+// 弹窗控制
+const aboutModalVisible = ref(false)
+
+// 计算导航栏高度
+const calculateNavHeight = async () => {
+  await nextTick()
+  
+  // 获取系统信息
+  const systemInfo = uni.getSystemInfoSync()
+  const statusBarHeight = systemInfo.statusBarHeight || 0
+  
+  let totalNavHeight = 96 // 默认高度
+  
+  // 获取胶囊信息（仅微信小程序）
+  // #ifdef MP-WEIXIN
+  if (uni.getMenuButtonBoundingClientRect) {
+    const menuButtonInfo = uni.getMenuButtonBoundingClientRect()
+    // 总高度 = 状态栏 + 胶囊区域 + 内容区域 + 边框
+    const capsuleAreaHeight = menuButtonInfo.bottom - statusBarHeight
+    totalNavHeight = statusBarHeight + capsuleAreaHeight + 50 + 2
+  }
+  // #endif
+  
+  navHeight.value = totalNavHeight
+}
+
+// 页面导航
+const navigateTo = (url) => {
+  uni.navigateTo({
+    url: url,
+    fail: () => {
+      uni.showToast({
+        title: '页面暂未开发',
+        icon: 'none'
+      })
+    }
+  })
+}
+
+// 打开关于我们弹窗
+const openAboutModal = () => {
+  aboutModalVisible.value = true
+  console.log('点击')
+  console.log(aboutModalVisible.value)
+}
+
+// 关闭关于我们弹窗
+const onAboutModalClose = () => {
+  console.log('关于我们弹窗已关闭')
+}
+
+onMounted(() => {
+  calculateNavHeight()
+})
 </script>
 
-<style>
-	.content {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-	}
+<style scoped>
+.container {
+  min-height: 100vh;
+  background-color: #f5f5f7;
+}
 
-	.logo {
-		height: 200rpx;
-		width: 200rpx;
-		margin-top: 200rpx;
-		margin-left: auto;
-		margin-right: auto;
-		margin-bottom: 50rpx;
-	}
+.content-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  background-color: #ffffff;
+}
 
-	.text-area {
-		display: flex;
-		justify-content: center;
-	}
+/* 平台标题 */
+.platform-title {
+  background-color: transparent;
+  color: #333333;
+  padding: 40rpx 40rpx 60rpx 40rpx;
+  font-size: 48rpx;
+  font-weight: 600;
+  text-align: center;
+  margin: 0;
+  border: none;
+}
 
-	.title {
-		font-size: 36rpx;
-		color: #8f8f94;
-	}
+/* 头像区域 */
+.avatar-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 80rpx;
+  padding: 0 40rpx;
+}
+
+.avatar-circle {
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: 50%;
+  background-color: #e8e3f3;
+  border: 6rpx solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 30rpx;
+}
+
+.cloud-placeholder {
+  font-size: 80rpx;
+  color: #666666;
+}
+
+.brand-name {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333333;
+}
+
+/* 菜单列表 */
+.menu-list {
+  background-color: #ffffff;
+  border-top: 2rpx solid #e0e0e0;
+  border-top-left-radius: 30rpx;   /* 左上角圆角 */
+  border-top-right-radius: 30rpx;  /* 右上角圆角 */
+  flex: 1;
+  overflow: hidden;
+}
+
+.menu-item {
+  padding: 40rpx 40rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1rpx solid #e0e0e0;
+  transition: background-color 0.2s ease;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.menu-item:active {
+  background-color: #f8f8f8;
+}
+
+.menu-text {
+  font-size: 32rpx;
+  color: #333333;
+}
+
+.arrow {
+  font-size: 36rpx;
+  color: #999999;
+  font-weight: bold;
+}
+
+/* 底部导航 */
+.bottom-nav {
+  background-color: #ffffff;
+  padding: 30rpx;
+  text-align: center;
+  border-top: 2rpx solid #000000;
+  margin-top: auto;
+}
+
+.nav-text {
+  font-size: 30rpx;
+  color: #333333;
+  font-weight: 500;
+}
 </style>

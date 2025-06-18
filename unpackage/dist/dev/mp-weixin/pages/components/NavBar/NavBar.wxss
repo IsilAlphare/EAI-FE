@@ -1,0 +1,92 @@
+
+.navbar-container.data-v-2921a85e {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 999;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  border-bottom-left-radius: 30rpx;
+  border-bottom-right-radius: 30rpx;
+  overflow: hidden; /* 防止子元素溢出圆角 */
+}
+.status-bar.data-v-2921a85e {
+  background-color: #ffffff;
+  flex-shrink: 0;
+}
+.capsule-area.data-v-2921a85e {
+  background-color: #ffffff;
+  flex-shrink: 0;
+  /* 这个区域为胶囊按钮预留空间 */
+}
+.navbar-content.data-v-2921a85e {
+  height: 50px;
+  padding: 0 30rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #ffffff;
+  flex-shrink: 0;
+}
+.navbar-border.data-v-2921a85e {
+  height: 2rpx;
+  background-color: #e0e0e0;
+  border-bottom-left-radius: 20rpx;
+  border-bottom-right-radius: 20rpx;
+  /* flex-shrink: 0; */
+  /* overflow: hidden; */
+}
+.navbar-left.data-v-2921a85e {
+  display: flex;
+  align-items: center;
+}
+.logo.data-v-2921a85e {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 6rpx;
+  margin-right: 12rpx;
+  background-color: #f5f5f5; /* 加载时的背景色 */
+}
+
+/* 彩色标题样式 */
+.title-container.data-v-2921a85e {
+  display: flex;
+  align-items: center;
+}
+.title-letter.data-v-2921a85e {
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* 每个字母的颜色 */
+.letter-s.data-v-2921a85e {
+  color: #F39C12; /* 橙色 */
+}
+.letter-e1.data-v-2921a85e {
+  color: #5DADE2; /* 浅蓝色 */
+}
+.letter-e2.data-v-2921a85e {
+  color: #58D68D; /* 绿色 */
+}
+.letter-c.data-v-2921a85e {
+  color: #3498DB; /* 深蓝色 */
+}
+.letter-o.data-v-2921a85e {
+  color: #F39C12; /* 橙色 */
+}
+.letter-d.data-v-2921a85e {
+  color: #5DADE2; /* 浅蓝色 */
+}
+.letter-e3.data-v-2921a85e {
+  color: #58D68D; /* 绿色 */
+}
+.letter-r.data-v-2921a85e {
+  color: #3498DB; /* 深蓝色 */
+}
+.date.data-v-2921a85e {
+  font-size: 26rpx;
+  color: #666666;
+}
