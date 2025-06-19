@@ -1,7 +1,10 @@
 {
   "pages": [
+    "pages/welcome/index",
+    "pages/login/index",
     "pages/index/index",
-    "pages/profile/index"
+    "pages/profile/index",
+    "pages/welcome/welcome/welcome"
   ],
   "window": {
     "navigationBarTextStyle": "black",
