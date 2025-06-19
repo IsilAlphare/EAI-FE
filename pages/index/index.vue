@@ -11,12 +11,25 @@
       </view>
       
       <!-- 头像区域 -->
-      <view class="avatar-section">
-        <view class="avatar-circle">
-          <view class="cloud-placeholder">☁️</view>
+        <view class="avatar-section">
+          <view 
+            class="avatar-circle"
+            :style="avatarConfig.style"
+            @click="goToProfile"
+          >
+            <!-- 如果有自定义头像则显示图片 -->
+            <image 
+              v-if="!avatarConfig.isDefault" 
+              :src="avatarConfig.src" 
+              class="avatar-image"
+            />
+            <!-- 默认头像显示文字 -->
+            <text v-else class="avatar-text">
+              {{ avatarConfig.text }}
+            </text>
+          </view>
+          <text class="user-name">{{ displayName }}</text>
         </view>
-        <text class="brand-name">SEECODER</text>
-      </view>
       
       <!-- 菜单列表 -->
       <view class="menu-list">
@@ -47,9 +60,11 @@
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, onMounted, nextTick, computed } from 'vue'
 import NavBar from '../components/NavBar/NavBar.vue'
 import AboutModal from '../components/About/AboutModal/AboutModal.vue'
+import { useUserStore } from '@/store/user'
+import { getUserAvatarConfig } from '@/utils/defaultUtils'
 
 // 导航栏高度
 const navHeight = ref(0)
@@ -106,6 +121,35 @@ const onAboutModalClose = () => {
   console.log('关于我们弹窗已关闭')
 }
 
+// 使用用户store
+const userStore = useUserStore()
+
+// 计算头像配置
+const avatarConfig = computed(() => {
+  return getUserAvatarConfig(userStore.userInfo)
+})
+
+// 显示的用户名称
+const displayName = computed(() => {
+  if (userStore.userInfo.name) {
+    return userStore.userInfo.name
+  }
+  if (userStore.userInfo.englishName) {
+    return userStore.userInfo.englishName
+  }
+  if (userStore.userInfo.officialEmail) {
+    return userStore.userInfo.officialEmail.split('@')[0]
+  }
+  return 'SEECODER'
+})
+
+// 跳转到个人中心
+const goToProfile = () => {
+  uni.navigateTo({
+    url: '/pages/profile/index'
+  })
+}
+
 onMounted(() => {
   calculateNavHeight()
 })
@@ -150,23 +194,38 @@ onMounted(() => {
   width: 200rpx;
   height: 200rpx;
   border-radius: 50%;
-  background-color: #e8e3f3;
-  border: 6rpx solid #e0e0e0;
+  border: 6rpx solid #e5e5e5;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 30rpx;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  cursor: pointer;
 }
 
-.cloud-placeholder {
+.avatar-circle:active {
+  transform: scale(0.95);
+}
+
+.avatar-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatar-text {
   font-size: 80rpx;
-  color: #666666;
+  font-weight: 600;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.1);
 }
 
-.brand-name {
+.user-name {
   font-size: 36rpx;
-  font-weight: 600;
-  color: #333333;
+  font-weight: 500;
+  color: #333;
+  text-align: center;
 }
 
 /* 菜单列表 */

@@ -3,6 +3,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 const common_vendor = require("./common/vendor.js");
 if (!Math) {
   "./pages/index/index.js";
+  "./pages/profile/index.js";
 }
 const _sfc_main = {
   onLaunch: function() {
@@ -17,6 +18,18 @@ const _sfc_main = {
 };
 function createApp() {
   const app = common_vendor.createSSRApp(_sfc_main);
+  const pinia = common_vendor.createPinia();
+  pinia.use(common_vendor.createPersistedState({
+    storage: {
+      getItem(key) {
+        return common_vendor.index.getStorageSync(key);
+      },
+      setItem(key, value) {
+        common_vendor.index.setStorageSync(key, value);
+      }
+    }
+  }));
+  app.use(pinia);
   return {
     app
   };

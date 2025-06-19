@@ -1,0 +1,101 @@
+import { defineStore } from 'pinia'
+import { IUserInfo } from '../services/user'
+import { ref, computed} from 'vue'
+import { generateDefaultAvatar } from '@/utils/defaultUtils'
+
+const defaultUserInfo: IUserInfo = {
+  id: 0,
+  name: '',
+  officialEmail: '',
+  officialNumber: '',
+  role: 'STUDENT',
+  userAvatar: '',
+  createTime: '',
+  englishName: '',
+  gender: null,
+  birthday: null,
+  phone: null,
+  contentEmail: null,
+  pid:0
+			  
+}
+
+export const useUserStore = defineStore('user', () => {
+  // 用户信息
+  const userInfo = ref<IUserInfo>({ ...defaultUserInfo })
+  
+  // 是否已登录
+  const isLoggedIn = ref<boolean>(false)
+  
+  // 计算属性：显示的头像（优先用户设置，否则使用默认）
+  const displayAvatar = computed(() => {
+    return userInfo.value.userAvatar || generateDefaultAvatar(userInfo.value)
+  })
+  
+  
+  // 计算属性：是否使用默认头像
+  const isUsingDefaultAvatar = computed(() => {
+    return !userInfo.value.userAvatar
+  })
+  
+  
+  // 设置用户信息
+  const setUserInfo = (info: Partial<IUserInfo>) => {
+    userInfo.value = { ...userInfo.value, ...info }
+    isLoggedIn.value = true
+  }
+  
+  // 更新用户信息
+  const updateUserInfo = (info: Partial<IUserInfo>) => {
+    userInfo.value = { ...userInfo.value, ...info }
+  }
+  
+  // 设置自定义头像
+  const setCustomAvatar = (avatarUrl: string) => {
+    userInfo.value.userAvatar = avatarUrl
+  }
+  
+  // 重置头像为默认
+  const resetToDefaultAvatar = () => {
+    userInfo.value.userAvatar = ''
+  }
+  
+  
+  // 清除用户信息
+  const clearUserInfo = () => {
+    userInfo.value = { ...defaultUserInfo }
+    isLoggedIn.value = false
+  }
+  
+  // 重置用户信息到默认值
+  const resetUserInfo = () => {
+    userInfo.value = { ...defaultUserInfo }
+  }
+  
+  return {
+    userInfo,
+    isLoggedIn,
+    displayAvatar,
+    isUsingDefaultAvatar,
+    setUserInfo,
+    updateUserInfo,
+    setCustomAvatar,
+    resetToDefaultAvatar,
+    clearUserInfo,
+    resetUserInfo
+  }
+}, {
+  persist: {
+    key: 'user-store',
+    storage: {
+      getItem(key: string) {
+        return uni.getStorageSync(key)
+      },
+      setItem(key: string, value: string) {
+        uni.setStorageSync(key, value)
+      }
+    },
+	//TODO: 
+    // paths: ['userInfo', 'isLoggedIn']
+  }
+})

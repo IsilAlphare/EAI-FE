@@ -1,5 +1,7 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
+const store_user = require("../../store/user.js");
+const utils_defaultUtils = require("../../utils/defaultUtils.js");
 if (!Math) {
   (NavBar + AboutModal)();
 }
@@ -36,31 +38,61 @@ const _sfc_main = {
     };
     const openAboutModal = () => {
       aboutModalVisible.value = true;
-      common_vendor.index.__f__("log", "at pages/index/index.vue:100", "点击");
-      common_vendor.index.__f__("log", "at pages/index/index.vue:101", aboutModalVisible.value);
+      common_vendor.index.__f__("log", "at pages/index/index.vue:115", "点击");
+      common_vendor.index.__f__("log", "at pages/index/index.vue:116", aboutModalVisible.value);
     };
     const onAboutModalClose = () => {
-      common_vendor.index.__f__("log", "at pages/index/index.vue:106", "关于我们弹窗已关闭");
+      common_vendor.index.__f__("log", "at pages/index/index.vue:121", "关于我们弹窗已关闭");
+    };
+    const userStore = store_user.useUserStore();
+    const avatarConfig = common_vendor.computed(() => {
+      return utils_defaultUtils.getUserAvatarConfig(userStore.userInfo);
+    });
+    const displayName = common_vendor.computed(() => {
+      if (userStore.userInfo.name) {
+        return userStore.userInfo.name;
+      }
+      if (userStore.userInfo.englishName) {
+        return userStore.userInfo.englishName;
+      }
+      if (userStore.userInfo.officialEmail) {
+        return userStore.userInfo.officialEmail.split("@")[0];
+      }
+      return "SEECODER";
+    });
+    const goToProfile = () => {
+      common_vendor.index.navigateTo({
+        url: "/pages/profile/index"
+      });
     };
     common_vendor.onMounted(() => {
       calculateNavHeight();
     });
     return (_ctx, _cache) => {
-      return {
+      return common_vendor.e({
         a: common_vendor.sr(navBarRef, "1cf27b2a-0", {
           "k": "navBarRef"
         }),
-        b: common_vendor.o(($event) => navigateTo("/pages/checkin/index")),
-        c: common_vendor.o(($event) => navigateTo("/pages/homework/index")),
-        d: common_vendor.o(($event) => navigateTo("/pages/profile/index")),
-        e: common_vendor.o(openAboutModal),
-        f: navHeight.value + "px",
-        g: common_vendor.o(onAboutModalClose),
-        h: common_vendor.o(($event) => aboutModalVisible.value = $event),
-        i: common_vendor.p({
+        b: !avatarConfig.value.isDefault
+      }, !avatarConfig.value.isDefault ? {
+        c: avatarConfig.value.src
+      } : {
+        d: common_vendor.t(avatarConfig.value.text)
+      }, {
+        e: common_vendor.s(avatarConfig.value.style),
+        f: common_vendor.o(goToProfile),
+        g: common_vendor.t(displayName.value),
+        h: common_vendor.o(($event) => navigateTo("/pages/checkin/index")),
+        i: common_vendor.o(($event) => navigateTo("/pages/homework/index")),
+        j: common_vendor.o(($event) => navigateTo("/pages/profile/index")),
+        k: common_vendor.o(openAboutModal),
+        l: navHeight.value + "px",
+        m: common_vendor.o(onAboutModalClose),
+        n: common_vendor.o(($event) => aboutModalVisible.value = $event),
+        o: common_vendor.p({
           visible: aboutModalVisible.value
         })
-      };
+      });
     };
   }
 };

@@ -1,1 +1,0 @@
-<view class="webview-container data-v-b28558ad"><web-view class="data-v-b28558ad" src="{{a}}" bindmessage="{{b}}"></web-view></view>

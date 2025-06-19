@@ -11,7 +11,7 @@
       <view class="navbar-left">
 		<img 
 		class="logo"
-		src="https://sns-poki-1251524319.cos.ap-shanghai.myqcloud.com/slytherin/0ae670a3a16048baae6aa3e8093bbf43.png" alt="logo" />
+		src="https://sns-poki-1251524319.cos.ap-shanghai.myqcloud.com/slytherin/58f02e08e90c48b182ad0d6d1b517437.png" alt="logo" />
         <!-- 彩色SEECODER标题 -->
 		<view class="title-container">
 		  <text class="title-letter letter-s">S</text>
