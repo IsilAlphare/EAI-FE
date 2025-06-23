@@ -51,7 +51,7 @@ const _sfc_main = {
             phone: loginForm.value.phone
           }
         });
-        common_vendor.index.__f__("log", "at pages/components/LoginForm/LoginForm.vue:143", "发送验证码结果:", result);
+        common_vendor.index.__f__("log", "at pages/components/LoginForm/LoginForm.vue:144", "发送验证码结果:", result);
         if (result.result.success) {
           common_vendor.index.showToast({
             title: "验证码已发送",
@@ -72,7 +72,7 @@ const _sfc_main = {
           phoneError.value = result.result.message || "发送失败，请重试";
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/components/LoginForm/LoginForm.vue:170", "发送验证码错误:", error);
+        common_vendor.index.__f__("error", "at pages/components/LoginForm/LoginForm.vue:171", "发送验证码错误:", error);
         phoneError.value = "网络错误，请检查网络后重试";
       } finally {
         sendingCode.value = false;
@@ -92,7 +92,7 @@ const _sfc_main = {
             code: loginForm.value.smsCode
           }
         });
-        common_vendor.index.__f__("log", "at pages/components/LoginForm/LoginForm.vue:194", "登录结果:", result);
+        common_vendor.index.__f__("log", "at pages/components/LoginForm/LoginForm.vue:195", "登录结果:", result);
         if (result.result.success) {
           common_vendor.index.showToast({
             title: "登录成功",
@@ -104,7 +104,7 @@ const _sfc_main = {
           codeError.value = result.result.message || "登录失败，请重试";
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/components/LoginForm/LoginForm.vue:212", "登录错误:", error);
+        common_vendor.index.__f__("error", "at pages/components/LoginForm/LoginForm.vue:213", "登录错误:", error);
         codeError.value = "网络错误，请检查网络后重试";
       } finally {
         isLogging.value = false;
@@ -152,10 +152,8 @@ const _sfc_main = {
         l: common_vendor.t(isLogging.value ? "登录中..." : "登录"),
         m: common_vendor.o(handleSmsLogin),
         n: !canLogin.value || isLogging.value,
-        o: isDev.value
-      }, isDev.value ? {
-        p: common_vendor.o(handleDev)
-      } : {});
+        o: common_vendor.o(handleDev)
+      });
     };
   }
 };

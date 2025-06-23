@@ -128,6 +128,15 @@
 				<text class="member-item">武梓龙、李智、祝晨曦、蒋鹏宇</text>
               </view>
             </view>
+			
+			<view class="grade-card">
+			  <view class="grade-header">
+			    <text class="grade-title">特别鸣谢：SEECODER平台组</text>
+			  </view>
+			  <view class="member-list">
+			    <text class="member-item">张翼</text>
+			  </view>
+			</view>
           </view>
         </view>
       </scroll-view>
@@ -153,7 +162,7 @@ const emit = defineEmits(['update:visible', 'close'])
 const showModal = ref(false)
 
 // 教师主页链接
-const teacherUrl = 'https://cs.nju.edu.cn/liuqiu'
+const teacherUrl = 'https://software.nju.edu.cn//qinliu/index.html'
 
 // 监听visible变化，控制动画
 watch(() => props.visible, async (newVal) => {

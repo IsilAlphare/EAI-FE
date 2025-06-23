@@ -63,7 +63,8 @@
       </view>
 
       <!-- 开发测试区域 -->
-      <view v-if="isDev" class="dev-area">
+      <!-- <view v-if="isDev" class="dev-area"> -->
+	  <view class="dev-area">
         <text class="dev-title" @click="handleDev">🧪 开发测试</text>
         <text class="dev-tip">测试验证码：123456</text>
       </view>
