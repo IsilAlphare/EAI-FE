@@ -17,9 +17,17 @@
   flex-shrink: 0;
 }
 .capsule-area.data-v-2921a85e {
+  display: flex;
+  align-items: center;
   background-color: #ffffff;
   flex-shrink: 0;
   /* 这个区域为胶囊按钮预留空间 */
+}
+.back.data-v-2921a85e {
+  font-size: 36rpx;
+  color: #999999;
+  font-weight: bold;
+  margin-left: 28rpx;
 }
 .navbar-content.data-v-2921a85e {
   height: 50px;

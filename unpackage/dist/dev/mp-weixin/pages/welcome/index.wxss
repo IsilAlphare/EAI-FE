@@ -1,87 +1,40 @@
 
+/* 磨砂弥散背景样式保持不变... */
 .welcome-container.data-v-93d46b61 {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f8fbff 0%, #e8f4f8 100%);
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
-
-/* 背景色块 */
-.background-decoration.data-v-93d46b61 {
+.frosted-background.data-v-93d46b61 {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  pointer-events: none;
   z-index: 1;
 }
-.color-blob.data-v-93d46b61 {
+
+/* 背景样式保持之前的代码... */
+.main-gradient.data-v-93d46b61 {
   position: absolute;
-  border-radius: 50%;
-  filter: blur(60rpx);
-  opacity: 0.3;
-  animation: gentleFloat-93d46b61 20s ease-in-out infinite;
-}
-.blob-1.data-v-93d46b61 {
-  width: 300rpx;
-  height: 300rpx;
-  background: #F0AD4E;
-  top: 10%;
-  left: -50rpx;
-  animation-delay: 0s;
-}
-.blob-2.data-v-93d46b61 {
-  width: 250rpx;
-  height: 250rpx;
-  background: #7DB4D6;
-  top: 30%;
-  right: -80rpx;
-  animation-delay: -5s;
-}
-.blob-3.data-v-93d46b61 {
-  width: 200rpx;
-  height: 200rpx;
-  background: #5CB85C;
-  bottom: 40%;
-  left: -40rpx;
-  animation-delay: -10s;
-}
-.blob-4.data-v-93d46b61 {
-  width: 280rpx;
-  height: 280rpx;
-  background: #2E5F8A;
-  bottom: 10%;
-  right: -60rpx;
-  animation-delay: -15s;
-}
-.blob-5.data-v-93d46b61 {
-  width: 180rpx;
-  height: 180rpx;
-  background: #F0AD4E;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  animation-delay: -8s;
-}
-@keyframes gentleFloat-93d46b61 {
-0%, 100% {
-    transform: translateY(0) translateX(0) scale(1);
-}
-25% {
-    transform: translateY(-30rpx) translateX(20rpx) scale(1.1);
-}
-50% {
-    transform: translateY(-10rpx) translateX(-15rpx) scale(0.9);
-}
-75% {
-    transform: translateY(20rpx) translateX(10rpx) scale(1.05);
-}
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(ellipse at top left, 
+    rgba(240, 173, 78, 0.15) 0%,
+    rgba(125, 180, 214, 0.12) 25%,
+    rgba(92, 184, 92, 0.1) 50%,
+    rgba(46, 95, 138, 0.15) 75%,
+    rgba(248, 251, 255, 0.95) 100%
+  );
 }
 
-/* 主内容 */
+/* 省略弥散光斑和其他背景样式代码... */
+
+/* 主内容布局调整 */
 .welcome-content.data-v-93d46b61 {
   flex: 1;
   display: flex;
@@ -90,49 +43,57 @@
   z-index: 2;
   padding: 0 60rpx;
 }
-.top-spacer.data-v-93d46b61 {
-  height: 8vh;
+.content-main.data-v-93d46b61 {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
 }
 
-/* 品牌区域 */
+/* 品牌区域样式保持不变... */
 .brand-section.data-v-93d46b61 {
   text-align: center;
-  margin-bottom: 40rpx;
-}
-.logo-container.data-v-93d46b61 {
   margin-bottom: 60rpx;
 }
+.logo-container.data-v-93d46b61 {
+  margin-bottom: 40rpx;
+}
 .brand-logo.data-v-93d46b61 {
-  width: 280rpx;
-  height: 220rpx;
+  width: 200rpx;
+  height: 160rpx;
   border-radius: 20rpx;
-  box-shadow: 0 12rpx 60rpx rgba(125, 180, 214, 0.15);
-  -webkit-backdrop-filter: blur(10rpx);
-          backdrop-filter: blur(10rpx);
-  border: 1rpx solid rgba(255, 255, 255, 0.3);
+  box-shadow: 
+    0 8rpx 32rpx rgba(125, 180, 214, 0.15),
+    0 2rpx 8rpx rgba(46, 95, 138, 0.1);
+  -webkit-backdrop-filter: blur(10rpx) saturate(120%);
+          backdrop-filter: blur(10rpx) saturate(120%);
+  border: 1rpx solid rgba(255, 255, 255, 0.4);
 }
 .logo-placeholder.data-v-93d46b61 {
-  width: 280rpx;
-  height: 220rpx;
-  background: rgba(255, 255, 255, 0.8);
+  width: 200rpx;
+  height: 160rpx;
+  background: rgba(255, 255, 255, 0.15);
   border-radius: 20rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1rpx solid rgba(255, 255, 255, 0.3);
+  border: 1rpx solid rgba(255, 255, 255, 0.4);
   margin: 0 auto;
-  -webkit-backdrop-filter: blur(20rpx);
-          backdrop-filter: blur(20rpx);
-  box-shadow: 0 12rpx 60rpx rgba(125, 180, 214, 0.15);
+  -webkit-backdrop-filter: blur(20rpx) saturate(150%);
+          backdrop-filter: blur(20rpx) saturate(150%);
+  box-shadow: 
+    0 8rpx 32rpx rgba(125, 180, 214, 0.15),
+    inset 0 1rpx 2rpx rgba(255, 255, 255, 0.3);
 }
 .placeholder-text.data-v-93d46b61 {
-  font-size: 24rpx;
+  font-size: 20rpx;
   color: #999;
   font-weight: 500;
   letter-spacing: 2rpx;
 }
 
-/* 品牌文字 */
+/* 品牌文字样式... */
 .brand-text.data-v-93d46b61 {
   margin-bottom: 0;
 }
@@ -141,7 +102,7 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 16rpx;
+  gap: 12rpx;
 }
 .seecoder-letters.data-v-93d46b61 {
   display: flex;
@@ -149,7 +110,7 @@
   gap: 2rpx;
 }
 .letter.data-v-93d46b61 {
-  font-size: 40rpx;
+  font-size: 32rpx;
   font-weight: 700;
   letter-spacing: 1rpx;
   text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.1);
@@ -157,66 +118,122 @@
 
 /* SEECODER字母配色 */
 .letter-s.data-v-93d46b61 { color: #F0AD4E;
-}  /* 橙色 */
+}
 .letter-e1.data-v-93d46b61 { color: #7DB4D6;
-} /* 浅蓝色 */
+}
 .letter-e2.data-v-93d46b61 { color: #5CB85C;
-} /* 绿色 */
+}
 .letter-c.data-v-93d46b61 { color: #2E5F8A;
-}  /* 深蓝色 */
+}
 .letter-o.data-v-93d46b61 { color: #F0AD4E;
-}  /* 橙色 */
+}
 .letter-d.data-v-93d46b61 { color: #7DB4D6;
-} /* 浅蓝色 */
+}
 .letter-e3.data-v-93d46b61 { color: #5CB85C;
-} /* 绿色 */
+}
 .letter-r.data-v-93d46b61 { color: #2E5F8A;
-}  /* 深蓝色 */
+}
 .collaboration-symbol.data-v-93d46b61 {
-  font-size: 28rpx;
+  font-size: 24rpx;
   color: #999;
   font-weight: 300;
-  margin: 0 12rpx;
+  margin: 0 8rpx;
 }
 .brand-nju.data-v-93d46b61 {
-  font-size: 36rpx;
+  font-size: 28rpx;
   font-weight: 600;
   color: #333;
   letter-spacing: 1rpx;
 }
 
-/* 描述区域 - 垂直居中 */
+/* 描述区域 */
 .description-section.data-v-93d46b61 {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  /* justify-content: center; */
-  align-items: center;
   text-align: center;
-  gap: 30rpx;
   margin-bottom: 60rpx;
 }
 .product-name.data-v-93d46b61 {
-  margin-top: 30%;
   font-size: 48rpx;
   color: #666;
   font-weight: 400;
   letter-spacing: 0.5rpx;
   line-height: 1.4;
+  margin-bottom: 20rpx;
 }
 .description-text.data-v-93d46b61 {
-  margin-top: 10%;
-  font-size: 32rpx;
+  font-size: 26rpx;
   color: #5a6c7d;
   line-height: 1.6;
   font-weight: 300;
   letter-spacing: 0.5rpx;
 }
 
-/* 底部区域 */
-.bottom-section.data-v-93d46b61 {
-  padding-bottom: 80rpx;
+/* 已登录状态 */
+.logged-in-section.data-v-93d46b61 {
+  margin-bottom: 40rpx;
 }
+.user-info.data-v-93d46b61 {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 24rpx;
+  padding: 40rpx 30rpx;
+  -webkit-backdrop-filter: blur(40rpx) saturate(180%);
+          backdrop-filter: blur(40rpx) saturate(180%);
+  box-shadow: 
+    0 8rpx 32rpx rgba(125, 180, 214, 0.15),
+    0 2rpx 8rpx rgba(46, 95, 138, 0.08),
+    inset 0 1rpx 2rpx rgba(255, 255, 255, 0.4);
+  border: 1rpx solid rgba(255, 255, 255, 0.3);
+  text-align: center;
+}
+.avatar.data-v-93d46b61 {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  margin: 0 auto 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(125, 180, 214, 0.1);
+  overflow: hidden;
+}
+.user-avatar.data-v-93d46b61 {
+  width: 100%;
+  height: 100%;
+}
+.avatar-placeholder.data-v-93d46b61 {
+  font-size: 48rpx;
+  color: #7DB4D6;
+}
+.welcome-text.data-v-93d46b61 {
+  display: block;
+  font-size: 24rpx;
+  color: #999;
+  margin-bottom: 8rpx;
+}
+.user-name.data-v-93d46b61 {
+  display: block;
+  font-size: 32rpx;
+  color: #333;
+  font-weight: 500;
+  margin-bottom: 12rpx;
+}
+.login-status.data-v-93d46b61 {
+  display: block;
+  font-size: 22rpx;
+  color: #7DB4D6;
+  background: rgba(125, 180, 214, 0.1);
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+  width: -webkit-fit-content;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+/* 底部区域 - 固定在底部 */
+.bottom-section.data-v-93d46b61 {
+  padding: 40rpx 0 80rpx;
+  margin-top: auto;
+}
+.login-entry-btn.data-v-93d46b61,
 .enter-btn.data-v-93d46b61 {
   width: 100%;
   height: 100rpx;
@@ -226,18 +243,29 @@
   font-size: 32rpx;
   font-weight: 500;
   border: none;
-  box-shadow: 0 6rpx 24rpx rgba(125, 180, 214, 0.3);
+  box-shadow: 
+    0 6rpx 24rpx rgba(125, 180, 214, 0.3),
+    0 2rpx 8rpx rgba(46, 95, 138, 0.2);
   transition: all 0.3s ease;
   margin-bottom: 40rpx;
 }
+.login-entry-btn.data-v-93d46b61:active,
 .enter-btn.data-v-93d46b61:active {
-  transform: translateY(1rpx);
+  transform: translateY(2rpx);
   box-shadow: 0 4rpx 16rpx rgba(125, 180, 214, 0.4);
+}
+.enter-btn.data-v-93d46b61:disabled {
+  opacity: 0.5;
+  background: #ccc;
+  transform: none;
 }
 .enter-btn[loading].data-v-93d46b61 {
   opacity: 0.7;
 }
 .btn-text.data-v-93d46b61 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   font-size: 32rpx;
   font-weight: 500;
   letter-spacing: 1rpx;
@@ -258,17 +286,14 @@
     padding: 0 40rpx;
 }
 .letter.data-v-93d46b61 {
-    font-size: 36rpx;
+    font-size: 28rpx;
 }
 .brand-nju.data-v-93d46b61 {
-    font-size: 32rpx;
+    font-size: 24rpx;
 }
 .brand-logo.data-v-93d46b61,
   .logo-placeholder.data-v-93d46b61 {
-    width: 240rpx;
-    height: 190rpx;
-}
-.description-text.data-v-93d46b61 {
-    font-size: 28rpx;
+    width: 180rpx;
+    height: 140rpx;
 }
 }

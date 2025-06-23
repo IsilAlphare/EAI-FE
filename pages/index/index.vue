@@ -7,7 +7,7 @@
     <view class="content-wrapper" :style="{ paddingTop: navHeight + 'px' }">
       <!-- 平台标题 -->
       <view class="platform-title">
-        EAI英语写作平台小助手
+        EAI英语教学小助手
       </view>
       
       <!-- 头像区域 -->
@@ -60,41 +60,18 @@
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick, computed } from 'vue'
+import { ref, onMounted, nextTick, computed, watch } from 'vue'
 import NavBar from '../components/NavBar/NavBar.vue'
 import AboutModal from '../components/About/AboutModal/AboutModal.vue'
 import { useUserStore } from '@/store/user'
 import { getUserAvatarConfig } from '@/utils/defaultUtils'
 
 // 导航栏高度
-const navHeight = ref(0)
+const navHeight = ref(135)
 const navBarRef = ref(null)
 
 // 弹窗控制
 const aboutModalVisible = ref(false)
-
-// 计算导航栏高度
-const calculateNavHeight = async () => {
-  await nextTick()
-  
-  // 获取系统信息
-  const systemInfo = uni.getSystemInfoSync()
-  const statusBarHeight = systemInfo.statusBarHeight || 0
-  
-  let totalNavHeight = 96 // 默认高度
-  
-  // 获取胶囊信息（仅微信小程序）
-  // #ifdef MP-WEIXIN
-  if (uni.getMenuButtonBoundingClientRect) {
-    const menuButtonInfo = uni.getMenuButtonBoundingClientRect()
-    // 总高度 = 状态栏 + 胶囊区域 + 内容区域 + 边框
-    const capsuleAreaHeight = menuButtonInfo.bottom - statusBarHeight
-    totalNavHeight = statusBarHeight + capsuleAreaHeight + 50 + 2
-  }
-  // #endif
-  
-  navHeight.value = totalNavHeight
-}
 
 // 页面导航
 const navigateTo = (url) => {
@@ -150,8 +127,46 @@ const goToProfile = () => {
   })
 }
 
-onMounted(() => {
-  calculateNavHeight()
+// 测试uniCloud连接
+const testUniCloud = async () => {
+  try {
+    console.log('测试uniCloud连接...')
+    
+    const result = await uniCloud.callFunction({
+      name: 'smsLogin',
+      data: {
+        action: 'test',
+        message: 'hello'
+      }
+    })
+    
+    console.log('连接成功:', result)
+    uni.showToast({
+      title: '连接成功',
+      icon: 'success'
+    })
+    
+  } catch (error) {
+    console.error('连接失败:', error)
+    uni.showToast({
+      title: '连接失败: ' + error.message,
+      icon: 'none',
+      duration: 3000
+    })
+  }
+}
+
+
+onMounted(
+ async () => {
+   await nextTick()
+   navHeight.value = navBarRef.value.totalNavHeight.value || 135
+   testUniCloud()
+   watch(
+       () => navBarRef.value?.totalNavHeight.value,
+       (val) => { if (val) navHeight.value = val },
+       { immediate: true }
+     )
 })
 </script>
 

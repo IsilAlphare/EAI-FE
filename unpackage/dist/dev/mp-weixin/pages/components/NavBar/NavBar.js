@@ -20,7 +20,7 @@ const _sfc_main = {
       statusBarHeight.value = systemInfo.statusBarHeight || 0;
       if (common_vendor.index.getMenuButtonBoundingClientRect) {
         const menuButtonInfo = common_vendor.index.getMenuButtonBoundingClientRect();
-        common_vendor.index.__f__("log", "at pages/components/NavBar/NavBar.vue:63", "胶囊按钮信息:", menuButtonInfo);
+        common_vendor.index.__f__("log", "at pages/components/NavBar/NavBar.vue:65", "胶囊按钮信息:", menuButtonInfo);
         capsuleAreaHeight.value = menuButtonInfo.bottom - statusBarHeight.value;
         contentHeight.value = 50;
         totalHeight.value = statusBarHeight.value + capsuleAreaHeight.value + contentHeight.value + 2;
@@ -30,20 +30,39 @@ const _sfc_main = {
         totalHeight.value = statusBarHeight.value + capsuleAreaHeight.value + contentHeight.value + 2;
       }
     };
+    const canGoBack = common_vendor.ref(false);
+    const checkCanGoBack = () => {
+      try {
+        const pages = getCurrentPages();
+        canGoBack.value = pages.length > 1;
+      } catch {
+        canGoBack.value = false;
+      }
+    };
+    const goBack = () => {
+      if (canGoBack.value) {
+        common_vendor.index.navigateBack();
+      }
+    };
     common_vendor.onMounted(() => {
       getCurrentDate();
       getSystemInfo();
+      checkCanGoBack();
     });
     __expose({
       totalNavHeight: totalHeight
     });
     return (_ctx, _cache) => {
-      return {
+      return common_vendor.e({
         a: statusBarHeight.value + "px",
-        b: capsuleAreaHeight.value + "px",
-        c: common_vendor.t(currentDate.value),
-        d: totalHeight.value + "px"
-      };
+        b: canGoBack.value
+      }, canGoBack.value ? {
+        c: common_vendor.o(goBack)
+      } : {}, {
+        d: capsuleAreaHeight.value + "px",
+        e: common_vendor.t(currentDate.value),
+        f: totalHeight.value + "px"
+      });
     };
   }
 };

@@ -16,8 +16,10 @@ const defaultUserInfo: IUserInfo = {
   birthday: null,
   phone: null,
   contentEmail: null,
-  pid:0
-			  
+  pid: 0,
+  openid: '',
+  unionid: '',
+  isWechatBound: false
 }
 
 export const useUserStore = defineStore('user', () => {
@@ -32,12 +34,10 @@ export const useUserStore = defineStore('user', () => {
     return userInfo.value.userAvatar || generateDefaultAvatar(userInfo.value)
   })
   
-  
   // 计算属性：是否使用默认头像
   const isUsingDefaultAvatar = computed(() => {
     return !userInfo.value.userAvatar
   })
-  
   
   // 设置用户信息
   const setUserInfo = (info: Partial<IUserInfo>) => {
@@ -60,16 +60,25 @@ export const useUserStore = defineStore('user', () => {
     userInfo.value.userAvatar = ''
   }
   
-  
   // 清除用户信息
   const clearUserInfo = () => {
     userInfo.value = { ...defaultUserInfo }
     isLoggedIn.value = false
+    // 清除本地存储
+    uni.removeStorageSync('token')
+    uni.removeStorageSync('loginType')
+    uni.removeStorageSync('userLoginInfo')
   }
   
   // 重置用户信息到默认值
   const resetUserInfo = () => {
     userInfo.value = { ...defaultUserInfo }
+  }
+  
+  // 检查登录状态
+  const checkLoginStatus = () => {
+    const token = uni.getStorageSync('token')
+    return !!token && isLoggedIn.value
   }
   
   return {
@@ -82,7 +91,8 @@ export const useUserStore = defineStore('user', () => {
     setCustomAvatar,
     resetToDefaultAvatar,
     clearUserInfo,
-    resetUserInfo
+    resetUserInfo,
+    checkLoginStatus
   }
 }, {
   persist: {
@@ -95,7 +105,6 @@ export const useUserStore = defineStore('user', () => {
         uni.setStorageSync(key, value)
       }
     },
-	//TODO: 
     // paths: ['userInfo', 'isLoggedIn']
   }
 })

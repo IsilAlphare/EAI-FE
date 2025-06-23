@@ -27,13 +27,6 @@
 		        "navigationBarTitleText": "个人中心",
 		        "navigationStyle": "custom"
 		      }
-		},
-		{
-			"path" : "pages/welcome/welcome/welcome",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
-			}
 		}
 	],
 	"globalStyle": {

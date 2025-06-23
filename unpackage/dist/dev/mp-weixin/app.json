@@ -3,8 +3,7 @@
     "pages/welcome/index",
     "pages/login/index",
     "pages/index/index",
-    "pages/profile/index",
-    "pages/welcome/welcome/welcome"
+    "pages/profile/index"
   ],
   "window": {
     "navigationBarTextStyle": "black",

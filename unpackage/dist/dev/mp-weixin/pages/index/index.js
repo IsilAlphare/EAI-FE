@@ -10,21 +10,9 @@ const AboutModal = () => "../components/About/AboutModal/AboutModal.js";
 const _sfc_main = {
   __name: "index",
   setup(__props) {
-    const navHeight = common_vendor.ref(0);
+    const navHeight = common_vendor.ref(135);
     const navBarRef = common_vendor.ref(null);
     const aboutModalVisible = common_vendor.ref(false);
-    const calculateNavHeight = async () => {
-      await common_vendor.nextTick$1();
-      const systemInfo = common_vendor.index.getSystemInfoSync();
-      const statusBarHeight = systemInfo.statusBarHeight || 0;
-      let totalNavHeight = 96;
-      if (common_vendor.index.getMenuButtonBoundingClientRect) {
-        const menuButtonInfo = common_vendor.index.getMenuButtonBoundingClientRect();
-        const capsuleAreaHeight = menuButtonInfo.bottom - statusBarHeight;
-        totalNavHeight = statusBarHeight + capsuleAreaHeight + 50 + 2;
-      }
-      navHeight.value = totalNavHeight;
-    };
     const navigateTo = (url) => {
       common_vendor.index.navigateTo({
         url,
@@ -38,11 +26,11 @@ const _sfc_main = {
     };
     const openAboutModal = () => {
       aboutModalVisible.value = true;
-      common_vendor.index.__f__("log", "at pages/index/index.vue:115", "点击");
-      common_vendor.index.__f__("log", "at pages/index/index.vue:116", aboutModalVisible.value);
+      common_vendor.index.__f__("log", "at pages/index/index.vue:92", "点击");
+      common_vendor.index.__f__("log", "at pages/index/index.vue:93", aboutModalVisible.value);
     };
     const onAboutModalClose = () => {
-      common_vendor.index.__f__("log", "at pages/index/index.vue:121", "关于我们弹窗已关闭");
+      common_vendor.index.__f__("log", "at pages/index/index.vue:98", "关于我们弹窗已关闭");
     };
     const userStore = store_user.useUserStore();
     const avatarConfig = common_vendor.computed(() => {
@@ -65,9 +53,48 @@ const _sfc_main = {
         url: "/pages/profile/index"
       });
     };
-    common_vendor.onMounted(() => {
-      calculateNavHeight();
-    });
+    const testUniCloud = async () => {
+      try {
+        common_vendor.index.__f__("log", "at pages/index/index.vue:133", "测试uniCloud连接...");
+        const result = await common_vendor.nr.callFunction({
+          name: "smsLogin",
+          data: {
+            action: "test",
+            message: "hello"
+          }
+        });
+        common_vendor.index.__f__("log", "at pages/index/index.vue:143", "连接成功:", result);
+        common_vendor.index.showToast({
+          title: "连接成功",
+          icon: "success"
+        });
+      } catch (error) {
+        common_vendor.index.__f__("error", "at pages/index/index.vue:150", "连接失败:", error);
+        common_vendor.index.showToast({
+          title: "连接失败: " + error.message,
+          icon: "none",
+          duration: 3e3
+        });
+      }
+    };
+    common_vendor.onMounted(
+      async () => {
+        await common_vendor.nextTick$1();
+        navHeight.value = navBarRef.value.totalNavHeight.value || 135;
+        testUniCloud();
+        common_vendor.watch(
+          () => {
+            var _a;
+            return (_a = navBarRef.value) == null ? void 0 : _a.totalNavHeight.value;
+          },
+          (val) => {
+            if (val)
+              navHeight.value = val;
+          },
+          { immediate: true }
+        );
+      }
+    );
     return (_ctx, _cache) => {
       return common_vendor.e({
         a: common_vendor.sr(navBarRef, "1cf27b2a-0", {

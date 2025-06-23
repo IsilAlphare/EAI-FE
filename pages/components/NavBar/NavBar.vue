@@ -4,7 +4,9 @@
     <view class="status-bar" :style="{ height: statusBarHeight + 'px' }"></view>
     
     <!-- 胶囊区域占位 -->
-    <view class="capsule-area" :style="{ height: capsuleAreaHeight + 'px' }"></view>
+    <view class="capsule-area" :style="{ height: capsuleAreaHeight + 'px' }">
+		<text v-if="canGoBack" class="back" @click="goBack"> 返回 </text>
+	</view>
     
     <!-- 导航栏内容 - 显示在胶囊下方 -->
     <view class="navbar-content">
@@ -83,10 +85,27 @@ const getSystemInfo = () => {
   totalHeight.value = statusBarHeight.value + capsuleAreaHeight.value + contentHeight.value + 2
   // #endif
 }
+const canGoBack = ref(false)
+
+const checkCanGoBack = () =>{
+	try{
+		const pages = getCurrentPages();
+		canGoBack.value = pages.length >1
+	}catch{
+		canGoBack.value = false
+	}
+}
+const goBack = () =>{
+	if(canGoBack.value){
+		uni.navigateBack()
+	}
+	
+}
 
 onMounted(() => {
   getCurrentDate()
   getSystemInfo()
+  checkCanGoBack()
 })
 
 // 暴露总高度给父组件使用
@@ -116,9 +135,17 @@ defineExpose({
 }
 
 .capsule-area {
+  display: flex;
+  align-items: center;
   background-color: #ffffff;
   flex-shrink: 0;
   /* 这个区域为胶囊按钮预留空间 */
+}
+.back {
+  font-size: 36rpx;
+  color: #999999;
+  font-weight: bold;
+  margin-left: 28rpx;
 }
 
 .navbar-content {

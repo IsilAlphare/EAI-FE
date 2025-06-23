@@ -14,7 +14,10 @@ const defaultUserInfo = {
   birthday: null,
   phone: null,
   contentEmail: null,
-  pid: 0
+  pid: 0,
+  openid: "",
+  unionid: "",
+  isWechatBound: false
 };
 const useUserStore = common_vendor.defineStore("user", () => {
   const userInfo = common_vendor.ref({ ...defaultUserInfo });
@@ -41,9 +44,16 @@ const useUserStore = common_vendor.defineStore("user", () => {
   const clearUserInfo = () => {
     userInfo.value = { ...defaultUserInfo };
     isLoggedIn.value = false;
+    common_vendor.index.removeStorageSync("token");
+    common_vendor.index.removeStorageSync("loginType");
+    common_vendor.index.removeStorageSync("userLoginInfo");
   };
   const resetUserInfo = () => {
     userInfo.value = { ...defaultUserInfo };
+  };
+  const checkLoginStatus = () => {
+    const token = common_vendor.index.getStorageSync("token");
+    return !!token && isLoggedIn.value;
   };
   return {
     userInfo,
@@ -55,7 +65,8 @@ const useUserStore = common_vendor.defineStore("user", () => {
     setCustomAvatar,
     resetToDefaultAvatar,
     clearUserInfo,
-    resetUserInfo
+    resetUserInfo,
+    checkLoginStatus
   };
 }, {
   persist: {
@@ -68,7 +79,6 @@ const useUserStore = common_vendor.defineStore("user", () => {
         common_vendor.index.setStorageSync(key, value);
       }
     }
-    //TODO: 
     // paths: ['userInfo', 'isLoggedIn']
   }
 });
