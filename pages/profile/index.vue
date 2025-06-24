@@ -340,7 +340,7 @@ function onBirthdayChange(e) {
 }
 
 // 身份
-const roleList = ['学生', '教师', '管理员', '职工']
+const roleList = ['学生', '教师']
 const roleIndex = ref(0)
 onMounted(() => {
   setRolePickerIndex()

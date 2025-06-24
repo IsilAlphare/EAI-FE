@@ -1,0 +1,68 @@
+
+.teacher-container.data-v-f8113518 { 
+  min-height: 100vh; 
+  background-color: #f5f5f7;
+}
+.content-wrapper.data-v-f8113518 { 
+  padding: 20rpx 30rpx; 
+  box-sizing: border-box;
+}
+.teacher-card.data-v-f8113518 { 
+  width: 100%; 
+  background-color: #fff; 
+  border-radius: 20rpx; 
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08); 
+  padding: 40rpx; 
+  box-sizing: border-box; 
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  border-top: 8rpx solid #7DB4D6;
+}
+.header-content.data-v-f8113518 { 
+  text-align: center; 
+  width: 100%;
+}
+.title.data-v-f8113518 { 
+  font-size: 48rpx; 
+  font-weight: 600;
+}
+.qr-code-area.data-v-f8113518 { 
+  margin-top: 60rpx; 
+  text-align: center;
+  /* 为 tki-qrcode 组件预留空间 */
+  width: 400rpx;
+  height: 400rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.qr-code-area .tip.data-v-f8113518 { 
+  display: block; 
+  margin-top: 20rpx; 
+  color: #999; 
+  font-size: 26rpx;
+}
+.status-preview.data-v-f8113518 { 
+  margin-top: 40rpx; 
+  background: #f5f5f7; 
+  padding: 15rpx 30rpx; 
+  border-radius: 30rpx; 
+  color: #666; 
+  font-size: 28rpx;
+}
+.update-button.data-v-f8113518 { 
+  width: 100%; 
+  height: 90rpx; 
+  line-height: 90rpx; 
+  background-color: #fff; 
+  color: #7DB4D6; 
+  border: 1px solid #7DB4D6; 
+  border-radius: 45rpx; 
+  margin-top: 60rpx; 
+  font-size: 32rpx;
+}
+.update-button.data-v-f8113518:active { 
+  background-color: #f0f8ff;
+}

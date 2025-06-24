@@ -3,7 +3,13 @@
     "pages/welcome/index",
     "pages/login/index",
     "pages/index/index",
-    "pages/profile/index"
+    "pages/profile/index",
+    "pages/checkin/index",
+    "pages/checkin/teacher/index",
+    "pages/checkin/teacher/select-method",
+    "pages/checkin/teacher/number-setup/number-setup",
+    "pages/checkin/teacher/number-setup",
+    "pages/checkin/teacher/qr-active"
   ],
   "window": {
     "navigationBarTextStyle": "black",

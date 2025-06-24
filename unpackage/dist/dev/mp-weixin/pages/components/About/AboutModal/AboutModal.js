@@ -1,6 +1,6 @@
 "use strict";
 const common_vendor = require("../../../../common/vendor.js");
-const teacherUrl = "https://cs.nju.edu.cn/liuqiu";
+const teacherUrl = "https://software.nju.edu.cn//qinliu/index.html";
 const _sfc_main = {
   __name: "AboutModal",
   props: {

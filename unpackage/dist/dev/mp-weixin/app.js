@@ -6,6 +6,11 @@ if (!Math) {
   "./pages/login/index.js";
   "./pages/index/index.js";
   "./pages/profile/index.js";
+  "./pages/checkin/index.js";
+  "./pages/checkin/teacher/index.js";
+  "./pages/checkin/teacher/select-method.js";
+  "./pages/checkin/teacher/number-setup.js";
+  "./pages/checkin/teacher/qr-active.js";
 }
 const _sfc_main = {
   onLaunch: function() {

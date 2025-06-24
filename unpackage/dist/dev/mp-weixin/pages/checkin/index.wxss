@@ -1,0 +1,153 @@
+
+/* 容器样式 */
+.student-container.data-v-1410bd6b, .loading-container.data-v-1410bd6b {
+  min-height: 100vh;
+  background-color: #f5f5f7;
+}
+.loading-container.data-v-1410bd6b {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #999;
+  font-size: 30rpx;
+}
+.content-wrapper.data-v-1410bd6b {
+  padding: 20rpx 30rpx;
+  box-sizing: border-box;
+  /* 【新增】让内容包装器也成为flex容器，使其子元素可以撑开 */
+  display: flex;
+}
+
+/* 学生卡片样式 */
+.student-card.data-v-1410bd6b {
+  width: 100%;
+  background-color: #fff;
+  border-radius: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+  padding: 60rpx 40rpx; /* 增加垂直内边距 */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-top: 8rpx solid #5CB85C;
+
+  flex: 1; /* 让卡片撑满父容器(.content-wrapper)的高度 */
+  justify-content: space-evenly; /* 让卡片内的元素在垂直方向上均匀分布 */
+}
+
+/* 头部内容 */
+.header-content.data-v-1410bd6b {
+  /* 【修改】使用flex进行垂直居中对齐 */
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx; /* 统一设置元素间距 */
+}
+.title.data-v-1410bd6b {
+  /* 移除 display: flex */
+  font-size: 48rpx;
+  font-weight: 600;
+  text-align: center;
+}
+.greeting-wrapper.data-v-1410bd6b {
+  /* 移除 margin-top */
+  display: inline-flex;
+  padding: 10rpx 24rpx;
+  border-radius: 30rpx;
+}
+.greeting-wrapper.student.data-v-1410bd6b {
+  background-color: #EAF7EA;
+}
+.greeting-wrapper.student .greeting.data-v-1410bd6b {
+  color: #5CB85C;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+.timestamp.data-v-1410bd6b {
+  font-size: 28rpx;
+  color: #999;
+  text-align: center;
+  /* 移除 margin-top */
+}
+.label.data-v-1410bd6b {
+  font-size: 30rpx;
+  color: #666;
+}
+.value.data-v-1410bd6b {
+  font-size: 32rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+/* 课程和操作区域 */
+.course-info.data-v-1410bd6b, .checkin-action.data-v-1410bd6b {
+  width: 100%;
+  text-align: center;
+  /* 【移除】移除固定的 margin-top，交由 flex 布局自动分配 */
+}
+.course-info .value.data-v-1410bd6b {
+  font-size: 44rpx;
+  font-weight: 600;
+  margin-top: 10rpx;
+  display: block;
+}
+.checkin-action .label.data-v-1410bd6b {
+  margin-bottom: 30rpx;
+  display: block;
+}
+.checkin-button.data-v-1410bd6b {
+  width: 80%;
+  height: 90rpx;
+  line-height: 90rpx;
+  background-color: #5CB85C;
+  color: #fff;
+  border-radius: 45rpx;
+  border: none;
+  font-size: 34rpx;
+}
+.checkin-button[disabled].data-v-1410bd6b {
+  background-color: #ccc;
+  color: #666;
+}
+
+/* 数字码输入区 */
+.code-input-area.data-v-1410bd6b {
+  text-align: center;
+  width: 100%;
+  /* 【移除】移除固定的 margin-top */
+}
+.code-input-area .label.data-v-1410bd6b {
+  font-size: 28rpx;
+  color: #999;
+}
+.code-inputs.data-v-1410bd6b {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 30rpx;
+  justify-content: center;
+}
+.code-inputs input.data-v-1410bd6b {
+  width: 100rpx;
+  height: 120rpx;
+  border: 1px solid #ccc;
+  border-radius: 12rpx;
+  text-align: center;
+  font-size: 48rpx;
+  font-weight: bold;
+}
+.start-button.student.data-v-1410bd6b {
+  width: 80%;
+  height: 90rpx;
+  line-height: 90rpx;
+  background-color: #5CB85C;
+  color: #fff;
+  border-radius: 45rpx;
+  border: none;
+  font-size: 34rpx;
+  /* 【移除】移除固定的 margin-top */
+}
+.start-button[disabled].data-v-1410bd6b {
+  background-color: #ccc;
+  color: #666;
+}

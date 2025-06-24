@@ -118,7 +118,7 @@ const _sfc_main = {
       editBirthday.value = dateStr;
       userStore.setUserInfo({ birthday: dateStr });
     }
-    const roleList = ["学生", "教师", "管理员", "职工"];
+    const roleList = ["学生", "教师"];
     const roleIndex = common_vendor.ref(0);
     common_vendor.onMounted(() => {
       setRolePickerIndex();

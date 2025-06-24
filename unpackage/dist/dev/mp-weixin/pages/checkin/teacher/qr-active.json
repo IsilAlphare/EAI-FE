@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "",
+  "usingComponents": {
+    "nav-bar": "../../components/NavBar/NavBar",
+    "tki-qrcode": "../../../components/tki-qrcode/tki-qrcode"
+  }
+}

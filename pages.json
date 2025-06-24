@@ -27,6 +27,49 @@
 		        "navigationBarTitleText": "个人中心",
 		        "navigationStyle": "custom"
 		      }
+		},
+		{
+			"path" : "pages/checkin/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "课堂签到",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path" : "pages/checkin/teacher/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/checkin/teacher/select-method",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/checkin/teacher/number-setup/number-setup",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/checkin/teacher/number-setup",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/checkin/teacher/qr-active",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
 		}
 	],
 	"globalStyle": {
