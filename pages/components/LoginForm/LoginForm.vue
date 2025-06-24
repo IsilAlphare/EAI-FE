@@ -73,6 +73,7 @@
 </template>
 
 <script setup>
+// 脚本部分保持不变
 import { ref, computed, defineEmits, onMounted } from 'vue'
 
 const emit = defineEmits(['loginSuccess'])
@@ -302,15 +303,15 @@ defineExpose({
 }
 
 .input-wrapper:focus-within {
-  border-color: #5CB85C;
+  border-color: #98D982;
   background: #ffffff;
-  box-shadow: 0 0 0 4rpx rgba(92, 184, 92, 0.1);
+  box-shadow: 0 0 0 4rpx rgba(152, 217, 130, 0.15);
 }
 
 .input-icon {
   font-size: 32rpx;
   margin-right: 20rpx;
-  color: #5CB85C;
+  color: #7BC863;
 }
 
 .input-field {
@@ -336,10 +337,12 @@ defineExpose({
 }
 
 .sms-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 0 24rpx;
   height: 64rpx;
-  background: linear-gradient(135deg, #5CB85C 0%, #449d44 100%);
-  color: white;
+  background: linear-gradient(135deg, #A8E6CF 0%, #88D8A3 100%);
   border: none;
   border-radius: 12rpx;
   font-size: 24rpx;
@@ -348,16 +351,22 @@ defineExpose({
 }
 
 .sms-btn:disabled {
-  background: #ccc;
+  background: #e8e8e8;
+}
+
+.sms-btn:disabled .sms-btn-text {
   color: #999;
 }
 
 .sms-btn:active:not(:disabled) {
   transform: scale(0.95);
+  background: linear-gradient(135deg, #7BC863 0%, #5CB85C 100%);
 }
 
 .sms-btn-text {
+  color: #ffffff;
   font-size: 24rpx;
+  font-weight: 500;
 }
 
 /* 错误提示 */
@@ -370,32 +379,40 @@ defineExpose({
 
 /* 登录按钮 */
 .login-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: 96rpx;
   border-radius: 16rpx;
-  background: linear-gradient(135deg, #5CB85C 0%, #449d44 100%);
-  color: #fff;
+  background: linear-gradient(135deg, #7BC863 0%, #5CB85C 100%);
   font-size: 32rpx;
   font-weight: 500;
   border: none;
-  box-shadow: 0 4rpx 16rpx rgba(92, 184, 92, 0.3);
+  box-shadow: 0 4rpx 16rpx rgba(152, 217, 130, 0.25);
   transition: all 0.3s ease;
   margin-bottom: 32rpx;
 }
 
 .login-btn:active:not(:disabled) {
   transform: translateY(2rpx);
-  box-shadow: 0 2rpx 8rpx rgba(92, 184, 92, 0.4);
+  background: linear-gradient(135deg, #98D982 0%, #7BC863 100%);
+  box-shadow: 0 2rpx 8rpx rgba(152, 217, 130, 0.3);
 }
 
 .login-btn:disabled {
   opacity: 0.5;
-  background: #ccc;
+  background: #e8e8e8;
   transform: none;
   box-shadow: none;
 }
 
+.login-btn:disabled .btn-text {
+  color: #999;
+}
+
 .btn-text {
+  color: #ffffff;
   font-size: 32rpx;
   font-weight: 500;
 }

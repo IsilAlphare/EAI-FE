@@ -1,11 +1,66 @@
+<template>
+  <view class="teacher-container">
+    <NavBar ref="navBarRef" title="选择签到方式" :showBack="true"/>
+    <view class="content-wrapper" :style="contentWrapperStyle">
+      <view class="teacher-card">
+        <view class="header-content">
+          <text class="title">选择签到方式</text>
+          <text class="subtitle">请选择一种方式来开始课堂签到</text>
+        </view>
+        <view class="method-selection">
+          <!-- 数字签到按钮 -->
+          <button class="method-button" @click="navigateTo('/pages/checkin/teacher/number-setup')">
+            <view class="button-icon">🔢</view>
+            <view class="button-text-content">
+              <text class="method-title">数字签到</text>
+              <text class="method-desc">学生通过输入4位数字码完成签到</text>
+            </view>
+          </button>
+          
+          <!-- 二维码签到按钮 -->
+          <button class="method-button" @click="startQrCheckin">
+            <view class="button-icon">📱</view>
+            <view class="button-text-content">
+              <text class="method-title">二维码签到</text>
+              <text class="method-desc">系统生成动态二维码，学生扫码签到</text>
+            </view>
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script setup>
+// --- 您的 <script setup> 部分代码完全正确，无需任何修改 ---
+// --- 为了简洁，这里省略，请保留您原来的 script 内容 ---
+import { ref, computed, watch, onMounted } from 'vue'
+import NavBar from '@/pages/components/NavBar/NavBar.vue'
+import { useCheckinStore } from '@/store/checkin'
+
+const navBarRef = ref(null)
+const navHeight = ref(88)
+const contentWrapperStyle = computed(() => ({ paddingTop: `${navHeight.value}px` }))
+onMounted(() => {
+  watch(() => navBarRef.value?.totalNavHeight, (val) => { if (val) navHeight.value = val }, { immediate: true })
+})
+
+const checkinStore = useCheckinStore()
+const navigateTo = (url) => uni.navigateTo({ url })
+
+const startQrCheckin = () => {
+  const code = `checkin_qr_${Date.now()}`
+  checkinStore.startCheckin({ method: 'qr', code })
+  uni.redirectTo({ url: '/pages/checkin/teacher/qr-active' })
+}
+</script>
+
 <style scoped>
-/* 定义新的淡蓝色主题色变量 */
+/* 定义主题色变量，方便维护 */
 :root {
-  --theme-color: #A8D8F0; /* 【核心修改】新的、更淡的主题色 */
-  --theme-color-dark: #97c2d9; /* 新的点击加深色 */
-  --theme-color-shadow: rgba(168, 216, 240, 0.45); /* 新的阴影颜色 */
-  --theme-text-color: #3d708a; /* 【新增】在淡色背景上使用的深色文字，保证可读性 */
-  --card-border-color: #7DB4D6; /* 卡片顶部边框依然使用原始的深色，形成对比 */
+  --theme-color: #7DB4D6;
+  --theme-color-dark: #6fa5c6; /* 用于点击状态的深色 */
+  --theme-color-shadow: rgba(125, 180, 214, 0.4);
 }
 
 .teacher-container {
@@ -23,12 +78,12 @@
   background-color: #fff;
   border-radius: 20rpx;
   box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
-  padding: 60rpx 40rpx;
+  padding: 60rpx 40rpx; /* 增加垂直内边距 */
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
-  border-top: 8rpx solid var(--card-border-color); /* 顶部边框使用原始深色，保持视觉重点 */
+  border-top: 8rpx solid var(--theme-color); /* 使用主题色 */
 }
 
 .header-content {
@@ -51,28 +106,31 @@
 .method-selection {
   display: flex;
   flex-direction: column;
-  gap: 40rpx;
+  gap: 40rpx; /* 按钮之间的间距 */
   width: 100%;
-  margin-top: 80rpx;
+  margin-top: 80rpx; /* 与标题的间距 */
 }
 
 /* --- 按钮美化核心区域 --- */
 .method-button {
-  display: flex;
-  align-items: center;
-  gap: 30rpx;
+  display: flex; /* 使用 Flexbox 布局 */
+  align-items: center; /* 垂直居中对齐图标和文字 */
+  gap: 30rpx; /* 图标和文字之间的间距 */
   
-  width: 100%;
-  padding: 40rpx;
-  border-radius: 24rpx;
+  width: 100%; /* 按钮宽度撑满容器 */
+  padding: 40rpx; /* 增大内边距，让按钮更大气 */
+  border-radius: 24rpx; /* 更圆润的边角 */
   text-align: left;
   line-height: 1.5;
   
-  /* 【核心修改】使用新的淡蓝色作为背景 */
-  background-color: var(--theme-color);
-  border: none;
+  color: #fff; /* 默认文字颜色 */
+  background-color: var(--theme-color); /* 使用主题色作为背景 */
+  border: none; /* 移除边框 */
   
+  /* 添加精致的阴影效果 */
   box-shadow: 0 8rpx 20rpx -5rpx var(--theme-color-shadow);
+  
+  /* 添加过渡效果，让交互更平滑 */
   transition: all 0.2s ease-in-out;
 }
 
@@ -84,14 +142,12 @@
 /* 按钮点击时的动态效果 */
 .method-button:active {
   background-color: var(--theme-color-dark); /* 背景色变深 */
-  transform: scale(0.98);
-  box-shadow: 0 4rpx 10rpx -3rpx var(--theme-color-shadow);
+  transform: scale(0.98); /* 轻微缩小，产生按压感 */
+  box-shadow: 0 4rpx 10rpx -3rpx var(--theme-color-shadow); /* 阴影变小 */
 }
 
 .button-icon {
-  font-size: 52rpx;
-  /* 【核心修改】图标颜色改为深色，以在浅色背景上突出 */
-  color: var(--theme-text-color);
+  font-size: 52rpx; /* 图标尺寸 */
 }
 
 .button-text-content {
@@ -100,17 +156,15 @@
 }
 
 .method-title {
-  font-size: 36rpx;
-  font-weight: 600;
-  /* 【核心修改】文字颜色改为深色，保证可读性 */
-  color: var(--theme-text-color);
+  font-size: 36rpx; /* 增大标题字号 */
+  font-weight: 600; /* 加粗 */
+  color: #fff;
   display: block;
 }
 
 .method-desc {
   font-size: 26rpx;
-  /* 【核心修改】描述文字颜色改为略浅的深色 */
-  color: #6a95ac;
+  color: #ffffffb3; /* 使用带透明度的白色，更有层次感 */
   display: block;
   margin-top: 8rpx;
 }
