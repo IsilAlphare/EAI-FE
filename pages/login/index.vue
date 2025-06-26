@@ -38,7 +38,7 @@ const handleLoginSuccess = (result) => {
   
   // 延迟跳转
   setTimeout(() => {
-    uni.switchTab({
+    uni.reLaunch({
       url: '/pages/index/index'
     })
   }, 1500)

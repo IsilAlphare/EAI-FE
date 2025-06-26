@@ -200,11 +200,11 @@
         </view>
 
         <!-- 密码修改 -->
-        <view class="info-item" @click="goToPasswordChange">
+        <!-- <view class="info-item" @click="goToPasswordChange">
           <text class="info-label">密码修改</text>
           <text class="info-value"></text>
           <text class="arrow">></text>
-        </view>
+        </view> -->
       </view>
       <!-- 头像弹窗 -->
       <view v-if="showPhotoModal" class="photo-modal" @click="hidePhotoOptions">

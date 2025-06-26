@@ -15,6 +15,7 @@
             class="input-field" 
             placeholder="请输入11位手机号" 
             type="number" 
+			minlength="11"
             maxlength="11"
             v-model="loginForm.phone"
             @input="onPhoneInput"
@@ -66,6 +67,8 @@
       <!-- <view v-if="isDev" class="dev-area"> -->
 	  <view class="dev-area">
         <text class="dev-title" @click="handleDev">🧪 开发测试</text>
+		<text class="dev-tip">学生测试账号：18912345678</text>
+		<text class="dev-tip">教师测试账号：18987654321</text>
         <text class="dev-tip">测试验证码：123456</text>
       </view>
     </view>
@@ -73,7 +76,7 @@
 </template>
 
 <script setup>
-// 脚本部分保持不变
+import { request } from '@/utils/request.ts';
 import { ref, computed, defineEmits, onMounted } from 'vue'
 
 const emit = defineEmits(['loginSuccess'])
@@ -134,47 +137,29 @@ const sendSmsCode = async () => {
   phoneError.value = ''
   
   try {
-    const result = await uniCloud.callFunction({
-      name: 'smsLogin',
-      data: {
-        action: 'sendCode',
-        phone: loginForm.value.phone
+    const data = await request({
+	  method: 'POST',
+	  url: '/auth/sms-code',
+	  data: {
+		phone: loginForm.value.phone
+	  }
+	});
+    
+    uni.showToast({
+	  title: '验证码已发送',
+	  icon: 'success'
+	});
+	startCountdown();
+	
+	console.log('Mock的验证码是:', data.smsCode);
+    } catch (error) {
+        // request 封装里已经处理了弹窗，这里可以只在控制台打印错误
+        console.error('发送验证码失败:', error);
+        phoneError.value = error.message || '发送失败，请重试';
+      } finally {
+        sendingCode.value = false;
       }
-    })
-    
-    console.log('发送验证码结果:', result)
-    
-    if (result.result.success) {
-      uni.showToast({
-        title: '验证码已发送',
-        icon: 'success'
-      })
-      
-      // 开始倒计时
-      startCountdown()
-      
-      // 开发环境提示
-      if (isDev.value) {
-        setTimeout(() => {
-          uni.showModal({
-            title: '开发提示',
-            content: `验证码已发送到 ${loginForm.value.phone}\n开发测试可使用：123456`,
-            showCancel: false
-          })
-        }, 1000)
-      }
-      
-    } else {
-      phoneError.value = result.result.message || '发送失败，请重试'
-    }
-    
-  } catch (error) {
-    console.error('发送验证码错误:', error)
-    phoneError.value = '网络错误，请检查网络后重试'
-  } finally {
-    sendingCode.value = false
-  }
-}
+    };
 
 // 验证码登录
 const handleSmsLogin = async () => {
@@ -184,39 +169,30 @@ const handleSmsLogin = async () => {
   codeError.value = ''
   
   try {
-    const result = await uniCloud.callFunction({
-      name: 'smsLogin',
+    // 调用登录API
+    const resultData = await request({
+      method: 'POST',
+      url: '/auth/sms-login',
       data: {
-        action: 'login',
         phone: loginForm.value.phone,
-        code: loginForm.value.smsCode
+        smsCode: loginForm.value.smsCode
       }
-    })
+    });
     
-    console.log('登录结果:', result)
+    // 这里的 resultData 就是Apifox中定义的 data 字段内容
+    // { token, userInfo, loginType }
+    console.log('登录成功，获取到的数据:', resultData);
     
-    if (result.result.success) {
-      uni.showToast({
-        title: '登录成功',
-        icon: 'success'
-      })
-      
-      // 清空表单
-      loginForm.value = { phone: '', smsCode: '' }
-      
-      emit('loginSuccess', result.result.data)
-      
-    } else {
-      codeError.value = result.result.message || '登录失败，请重试'
-    }
+    // 触发父组件的事件，将整个 resultData 传递过去
+    emit('loginSuccess', resultData);
     
   } catch (error) {
-    console.error('登录错误:', error)
-    codeError.value = '网络错误，请检查网络后重试'
+    console.error('登录失败:', error);
+    codeError.value = error.message || '登录失败，请重试';
   } finally {
-    isLogging.value = false
+    isLogging.value = false;
   }
-}
+};
 
 // 倒计时
 const startCountdown = () => {
@@ -342,7 +318,7 @@ defineExpose({
   justify-content: center;
   padding: 0 24rpx;
   height: 64rpx;
-  background: linear-gradient(135deg, #A8E6CF 0%, #88D8A3 100%);
+  background: linear-gradient(135deg, #7BC863 0%, #5CB85C 100%);
   border: none;
   border-radius: 12rpx;
   font-size: 24rpx;
@@ -360,7 +336,7 @@ defineExpose({
 
 .sms-btn:active:not(:disabled) {
   transform: scale(0.95);
-  background: linear-gradient(135deg, #7BC863 0%, #5CB85C 100%);
+  background: linear-gradient(135deg, #98D982 0%, #7BC863 100%);
 }
 
 .sms-btn-text {

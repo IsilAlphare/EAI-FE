@@ -21,7 +21,7 @@ const _sfc_main = {
         icon: "success"
       });
       setTimeout(() => {
-        common_vendor.index.switchTab({
+        common_vendor.index.reLaunch({
           url: "/pages/index/index"
         });
       }, 1500);

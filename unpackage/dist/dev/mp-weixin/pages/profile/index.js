@@ -155,12 +155,6 @@ const _sfc_main = {
         return new Date(birthday).toLocaleDateString();
       return birthday;
     }
-    function goToPasswordChange() {
-      common_vendor.index.showToast({
-        title: "页面尚未开发",
-        icon: "error"
-      });
-    }
     return (_ctx, _cache) => {
       return common_vendor.e({
         a: common_vendor.sr(navBarRef, "201c0da5-0", {
@@ -252,20 +246,19 @@ const _sfc_main = {
         am: common_vendor.t(common_vendor.unref(userStore).userInfo.officialNumber || "未设置"),
         an: common_vendor.o(($event) => beginEdit("officialNumber", common_vendor.unref(userStore).userInfo.officialNumber))
       }, {
-        ao: common_vendor.o(goToPasswordChange),
-        ap: showPhotoModal.value
+        ao: showPhotoModal.value
       }, showPhotoModal.value ? common_vendor.e({
-        aq: common_vendor.o(chooseFromAlbum),
-        ar: common_vendor.o(takePhoto),
-        as: !avatarConfig.value.isDefault
+        ap: common_vendor.o(chooseFromAlbum),
+        aq: common_vendor.o(takePhoto),
+        ar: !avatarConfig.value.isDefault
       }, !avatarConfig.value.isDefault ? {
-        at: common_vendor.o(resetAvatar)
+        as: common_vendor.o(resetAvatar)
       } : {}, {
-        av: common_vendor.o(() => {
+        at: common_vendor.o(() => {
         }),
-        aw: common_vendor.o(hidePhotoOptions)
+        av: common_vendor.o(hidePhotoOptions)
       }) : {}, {
-        ax: navHeight.value + "px"
+        aw: navHeight.value + "px"
       });
     };
   }

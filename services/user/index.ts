@@ -7,7 +7,7 @@ export interface IUserInfo {
   userAvatar: string
   createTime: string
   englishName: string
-  gender: number | null
+  gender: 0 |1 | null //男0 女1 未知null
   birthday: string | null
   phone: string | null
   contentEmail: string | null

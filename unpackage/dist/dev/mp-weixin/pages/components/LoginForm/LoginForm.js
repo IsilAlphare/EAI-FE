@@ -1,5 +1,6 @@
 "use strict";
 const common_vendor = require("../../../common/vendor.js");
+const utils_request = require("../../../utils/request.js");
 const _sfc_main = {
   __name: "LoginForm",
   emits: ["loginSuccess"],
@@ -44,36 +45,22 @@ const _sfc_main = {
       sendingCode.value = true;
       phoneError.value = "";
       try {
-        const result = await common_vendor.nr.callFunction({
-          name: "smsLogin",
+        const data = await utils_request.request({
+          method: "POST",
+          url: "/auth/sms-code",
           data: {
-            action: "sendCode",
             phone: loginForm.value.phone
           }
         });
-        common_vendor.index.__f__("log", "at pages/components/LoginForm/LoginForm.vue:145", "发送验证码结果:", result);
-        if (result.result.success) {
-          common_vendor.index.showToast({
-            title: "验证码已发送",
-            icon: "success"
-          });
-          startCountdown();
-          if (isDev.value) {
-            setTimeout(() => {
-              common_vendor.index.showModal({
-                title: "开发提示",
-                content: `验证码已发送到 ${loginForm.value.phone}
-开发测试可使用：123456`,
-                showCancel: false
-              });
-            }, 1e3);
-          }
-        } else {
-          phoneError.value = result.result.message || "发送失败，请重试";
-        }
+        common_vendor.index.showToast({
+          title: "验证码已发送",
+          icon: "success"
+        });
+        startCountdown();
+        common_vendor.index.__f__("log", "at pages/components/LoginForm/LoginForm.vue:154", "Mock的验证码是:", data.smsCode);
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/components/LoginForm/LoginForm.vue:172", "发送验证码错误:", error);
-        phoneError.value = "网络错误，请检查网络后重试";
+        common_vendor.index.__f__("error", "at pages/components/LoginForm/LoginForm.vue:157", "发送验证码失败:", error);
+        phoneError.value = error.message || "发送失败，请重试";
       } finally {
         sendingCode.value = false;
       }
@@ -84,28 +71,19 @@ const _sfc_main = {
       isLogging.value = true;
       codeError.value = "";
       try {
-        const result = await common_vendor.nr.callFunction({
-          name: "smsLogin",
+        const resultData = await utils_request.request({
+          method: "POST",
+          url: "/auth/sms-login",
           data: {
-            action: "login",
             phone: loginForm.value.phone,
-            code: loginForm.value.smsCode
+            smsCode: loginForm.value.smsCode
           }
         });
-        common_vendor.index.__f__("log", "at pages/components/LoginForm/LoginForm.vue:196", "登录结果:", result);
-        if (result.result.success) {
-          common_vendor.index.showToast({
-            title: "登录成功",
-            icon: "success"
-          });
-          loginForm.value = { phone: "", smsCode: "" };
-          emit("loginSuccess", result.result.data);
-        } else {
-          codeError.value = result.result.message || "登录失败，请重试";
-        }
+        common_vendor.index.__f__("log", "at pages/components/LoginForm/LoginForm.vue:184", "登录成功，获取到的数据:", resultData);
+        emit("loginSuccess", resultData);
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/components/LoginForm/LoginForm.vue:214", "登录错误:", error);
-        codeError.value = "网络错误，请检查网络后重试";
+        common_vendor.index.__f__("error", "at pages/components/LoginForm/LoginForm.vue:190", "登录失败:", error);
+        codeError.value = error.message || "登录失败，请重试";
       } finally {
         isLogging.value = false;
       }
