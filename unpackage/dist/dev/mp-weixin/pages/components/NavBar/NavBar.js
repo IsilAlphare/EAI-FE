@@ -8,6 +8,7 @@ const _sfc_main = {
     const capsuleAreaHeight = common_vendor.ref(44);
     const contentHeight = common_vendor.ref(50);
     const totalHeight = common_vendor.ref(100);
+    const isHomePage = common_vendor.ref(false);
     const getCurrentDate = () => {
       const now = /* @__PURE__ */ new Date();
       const year = now.getFullYear();
@@ -20,7 +21,7 @@ const _sfc_main = {
       statusBarHeight.value = systemInfo.statusBarHeight || 0;
       if (common_vendor.index.getMenuButtonBoundingClientRect) {
         const menuButtonInfo = common_vendor.index.getMenuButtonBoundingClientRect();
-        common_vendor.index.__f__("log", "at pages/components/NavBar/NavBar.vue:65", "胶囊按钮信息:", menuButtonInfo);
+        common_vendor.index.__f__("log", "at pages/components/NavBar/NavBar.vue:66", "胶囊按钮信息:", menuButtonInfo);
         capsuleAreaHeight.value = menuButtonInfo.bottom - statusBarHeight.value;
         contentHeight.value = 50;
         totalHeight.value = statusBarHeight.value + capsuleAreaHeight.value + contentHeight.value + 2;
@@ -30,24 +31,24 @@ const _sfc_main = {
         totalHeight.value = statusBarHeight.value + capsuleAreaHeight.value + contentHeight.value + 2;
       }
     };
-    const canGoBack = common_vendor.ref(false);
-    const checkCanGoBack = () => {
-      try {
-        const pages = getCurrentPages();
-        canGoBack.value = pages.length > 1;
-      } catch {
-        canGoBack.value = false;
+    const checkIfHomePage = () => {
+      const pages = getCurrentPages();
+      if (!pages || pages.length === 0) {
+        isHomePage.value = true;
+        return;
       }
+      const currentPage = pages[pages.length - 1];
+      isHomePage.value = currentPage.route === "pages/index/index";
     };
-    const goBack = () => {
-      if (canGoBack.value) {
-        common_vendor.index.navigateBack();
-      }
+    const goHome = () => {
+      common_vendor.index.reLaunch({
+        url: "/pages/index/index"
+      });
     };
     common_vendor.onMounted(() => {
       getCurrentDate();
       getSystemInfo();
-      checkCanGoBack();
+      checkIfHomePage();
     });
     __expose({
       totalNavHeight: totalHeight
@@ -55,9 +56,9 @@ const _sfc_main = {
     return (_ctx, _cache) => {
       return common_vendor.e({
         a: statusBarHeight.value + "px",
-        b: canGoBack.value
-      }, canGoBack.value ? {
-        c: common_vendor.o(goBack)
+        b: !isHomePage.value
+      }, !isHomePage.value ? {
+        c: common_vendor.o(goHome)
       } : {}, {
         d: capsuleAreaHeight.value + "px",
         e: common_vendor.t(currentDate.value),

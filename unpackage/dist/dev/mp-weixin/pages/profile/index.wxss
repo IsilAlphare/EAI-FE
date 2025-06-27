@@ -162,3 +162,19 @@ to { transform: translateY(0);}
 .photo-btn.data-v-201c0da5:active { background-color: #f8f8f8;}
 .photo-btn.data-v-201c0da5:last-child { border-bottom: none;
 }
+
+/* 【新增】退出按钮样式 */
+.logout-button-wrapper.data-v-201c0da5 {
+  /* margin-top: 60rpx; */
+  padding: 30rpx 30rpx;
+  margin-bottom: 60rpx;
+}
+.logout-button.data-v-201c0da5 {
+  background-color: #f56c6c; /* 红色，表示危险操作 */
+  color: #ffffff;
+  border-radius: 100rpx;
+  font-size: 32rpx;
+}
+.logout-button.data-v-201c0da5:active {
+  background-color: #d85858;
+}

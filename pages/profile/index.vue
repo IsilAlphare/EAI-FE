@@ -229,6 +229,9 @@
         </view>
       </view>
     </view>
+	<view class="logout-button-wrapper">
+	  <button class="logout-button" @click="handleLogout">退出登录</button>
+	</view>
   </view>
 </template>
 
@@ -253,6 +256,20 @@ onMounted(async () => {
 
 // 使用 pinia store
 const userStore = useUserStore()
+
+// 【新增】退出登录的处理函数
+const handleLogout = () => {
+  uni.showModal({
+    title: '提示',
+    content: '确定要退出登录吗？',
+    success: (res) => {
+      if (res.confirm) {
+        // 用户确认后，调用 store 中的清理函数
+        userStore.clearUserInfo();
+      }
+    }
+  });
+}
 
 // 头像相关
 const showCamera = ref(false)
@@ -540,4 +557,22 @@ function goToPasswordChange() {
 }
 .photo-btn:active { background-color: #f8f8f8;}
 .photo-btn:last-child { border-bottom: none; }
+
+/* 【新增】退出按钮样式 */
+.logout-button-wrapper {
+  /* margin-top: 60rpx; */
+  padding: 30rpx 30rpx;
+  margin-bottom: 60rpx;
+}
+
+.logout-button {
+  background-color: #f56c6c; /* 红色，表示危险操作 */
+  color: #ffffff;
+  border-radius: 100rpx;
+  font-size: 32rpx;
+}
+
+.logout-button:active {
+  background-color: #d85858;
+}
 </style>

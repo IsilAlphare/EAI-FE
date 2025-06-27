@@ -22,21 +22,43 @@ const _sfc_main = {
       }, { immediate: true });
     });
     const checkinStore = store_checkin.useCheckinStore();
-    const qrcodeRef = common_vendor.ref(null);
     const qrVal = common_vendor.ref("");
-    const regenerateQrCode = () => {
-      const newCode = `checkin_qr_${Date.now()}`;
-      checkinStore.regenerateCode(newCode);
-      qrVal.value = newCode;
-      common_vendor.index.showToast({ title: "二维码已更新", icon: "success" });
+    const timer = common_vendor.ref(null);
+    const goBackToIndex = () => {
+      common_vendor.index.reLaunch({ url: "/pages/checkin/teacher/index" });
+    };
+    const startPolling = () => {
+      stopPolling();
+      checkinStore.fetchCheckinStatus();
+      timer.value = setInterval(() => {
+        checkinStore.fetchCheckinStatus();
+      }, 5e3);
+    };
+    const stopPolling = () => {
+      if (timer.value) {
+        clearInterval(timer.value);
+        timer.value = null;
+      }
     };
     common_vendor.onReady(() => {
-      if (checkinStore.session.isActive && checkinStore.session.code) {
-        qrVal.value = checkinStore.session.code;
+      const qrCodeContent = checkinStore.session.code;
+      if (checkinStore.session.isActive && qrCodeContent) {
+        qrVal.value = qrCodeContent;
       } else {
-        common_vendor.index.showToast({ title: "签到已结束", icon: "none", duration: 1500, mask: true });
+        common_vendor.index.showToast({ title: "签到信息无效", icon: "none", duration: 1500, mask: true });
         setTimeout(() => common_vendor.index.navigateBack(), 1500);
       }
+    });
+    common_vendor.onShow(() => {
+      if (checkinStore.session.isActive) {
+        startPolling();
+      }
+    });
+    common_vendor.onHide(() => {
+      stopPolling();
+    });
+    common_vendor.onUnmounted(() => {
+      stopPolling();
     });
     return (_ctx, _cache) => {
       return common_vendor.e({
@@ -49,10 +71,7 @@ const _sfc_main = {
         }),
         c: qrVal.value
       }, qrVal.value ? {
-        d: common_vendor.sr(qrcodeRef, "f8113518-1", {
-          "k": "qrcodeRef"
-        }),
-        e: common_vendor.p({
+        d: common_vendor.p({
           cid: "qrcode-canvas",
           val: qrVal.value,
           size: 180,
@@ -63,10 +82,10 @@ const _sfc_main = {
           foreground: "#000000"
         })
       } : {}, {
-        f: common_vendor.t(common_vendor.unref(checkinStore).checkedInCount),
-        g: common_vendor.t(common_vendor.unref(checkinStore).session.totalStudentCount),
-        h: common_vendor.o(regenerateQrCode),
-        i: common_vendor.s(contentWrapperStyle.value)
+        e: common_vendor.t(common_vendor.unref(checkinStore).checkedInCount),
+        f: common_vendor.t(common_vendor.unref(checkinStore).session.totalStudentCount),
+        g: common_vendor.o(goBackToIndex),
+        h: common_vendor.s(contentWrapperStyle.value)
       });
     };
   }

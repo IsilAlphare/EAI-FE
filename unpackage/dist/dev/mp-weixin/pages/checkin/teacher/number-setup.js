@@ -34,8 +34,13 @@ const _sfc_main = {
       if (!isCodeValid.value)
         return;
       const code = numberCode.value.join("");
-      checkinStore.startCheckin({ method: "number", code });
-      common_vendor.index.reLaunch({ url: "/pages/checkin/teacher/index" });
+      common_vendor.index.showLoading({ title: "正在创建..." });
+      checkinStore.createCheckin({ method: "number", code }).then(() => {
+        common_vendor.index.reLaunch({ url: "/pages/checkin/teacher/index" });
+      }).catch(() => {
+      }).finally(() => {
+        common_vendor.index.hideLoading();
+      });
     };
     return (_ctx, _cache) => {
       return {

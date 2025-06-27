@@ -12,7 +12,7 @@
           <button class="method-button" @click="navigateTo('/pages/checkin/teacher/number-setup')">
             <view class="button-icon">🔢</view>
             <view class="button-text-content">
-              <text class="method-title">数字签到</text>
+              <text class="method-title">数字签到（目前支持）</text>
               <text class="method-desc">学生通过输入4位数字码完成签到</text>
             </view>
           </button>
@@ -21,8 +21,9 @@
           <button class="method-button" @click="startQrCheckin">
             <view class="button-icon">📱</view>
             <view class="button-text-content">
-              <text class="method-title">二维码签到</text>
+              <text class="method-title">二维码签到（目前不支持）</text>
               <text class="method-desc">系统生成动态二维码，学生扫码签到</text>
+			  <text class="method-desc">使用请修改APIfox中的接口字段</text> 
             </view>
           </button>
         </view>
@@ -32,28 +33,40 @@
 </template>
 
 <script setup>
-// --- 您的 <script setup> 部分代码完全正确，无需任何修改 ---
-// --- 为了简洁，这里省略，请保留您原来的 script 内容 ---
 import { ref, computed, watch, onMounted } from 'vue'
 import NavBar from '@/pages/components/NavBar/NavBar.vue'
 import { useCheckinStore } from '@/store/checkin'
 
+// --- 以下代码无变化 ---
 const navBarRef = ref(null)
 const navHeight = ref(88)
 const contentWrapperStyle = computed(() => ({ paddingTop: `${navHeight.value}px` }))
 onMounted(() => {
   watch(() => navBarRef.value?.totalNavHeight, (val) => { if (val) navHeight.value = val }, { immediate: true })
 })
+const navigateTo = (url) => uni.navigateTo({ url })
+// ---
 
 const checkinStore = useCheckinStore()
-const navigateTo = (url) => uni.navigateTo({ url })
 
 const startQrCheckin = () => {
-  const code = `checkin_qr_${Date.now()}`
-  checkinStore.startCheckin({ method: 'qr', code })
-  uni.redirectTo({ url: '/pages/checkin/teacher/qr-active' })
+  uni.showLoading({ title: '正在创建...' })
+  // 调用 store 的 action 来创建签到
+  checkinStore.createCheckin('qr')
+    .then(() => {
+      // 创建成功后，API数据已存入store，此时再跳转到二维码展示页
+      uni.redirectTo({ url: '/pages/checkin/teacher/qr-active' })
+    })
+    .catch(() => {
+      // 创建失败，request.ts 中会自动弹窗提示，这里无需额外处理
+      // 只需要隐藏 loading 即可
+    })
+    .finally(() => {
+      uni.hideLoading()
+    })
 }
 </script>
+
 
 <style scoped>
 /* 定义主题色变量，方便维护 */

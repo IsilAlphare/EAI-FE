@@ -15,11 +15,12 @@
           </view>
           <view class="course-info">
             <text class="label">当前课程</text>
-            <text class="value">英语写作</text>
+            <text class="value">英语写作</text> <!-- 这里可以硬编码或从用户信息获取 -->
           </view>
           <view class="checkin-action">
             <text class="label">当前签到方式:</text>
-            <button class="checkin-button" :disabled="!checkinStore.session.isActive || isAlreadyCheckedIn" @click="studentAction">
+            <!-- 【改造】禁用逻辑与按钮文本都与 store 挂钩 -->
+            <button class="checkin-button" :disabled="!checkinStore.session.isActive || checkinStore.studentHasCheckedIn" @click="studentAction">
               {{ studentButtonText }}
             </button>
           </view>
@@ -46,85 +47,121 @@
 </template>
 
 <script setup>
-// --- 您的 <script setup> 部分代码完全正确，无需任何修改 ---
-// --- 为了简洁，这里省略，请保留您原来的 script 内容 ---
 import { ref, onMounted, computed, watch } from 'vue'
 import NavBar from '@/pages/components/NavBar/NavBar.vue' 
 import { useUserStore } from '@/store/user'
 import { useCheckinStore } from '@/store/checkin'
 import { onShow } from '@dcloudio/uni-app'
 
+// --- 核心 Store 和用户信息，无变化 ---
 const userStore = useUserStore()
 const checkinStore = useCheckinStore()
 const isTeacher = computed(() => userStore.userInfo.role === 'TEACHER')
 
+// 【改造】onShow 逻辑
 onShow(() => {
   if (isTeacher.value) {
-    uni.redirectTo({
-      url: '/pages/checkin/teacher/index'
-    })
+    uni.redirectTo({ url: '/pages/checkin/teacher/index' });
+    return;
   }
-})
+  // 学生端每次进入页面时，主动查询当前是否有活动签到
+  uni.showLoading({ title: '正在获取签到状态...' });
+  checkinStore.studentFetchActiveSession()
+    .then((res) => {
+      // 如果 API 返回没有活动签到，重置前端的“已签到”状态
+      if (!res.isActive) {
+        checkinStore.resetStudentStatus();
+      }
+    })
+    .catch(() => {
+        // 出错也认为没有签到活动
+        checkinStore.resetStudentStatus();
+    })
+    .finally(() => {
+      uni.hideLoading();
+    });
+});
 
+// --- 页面视图和导航栏相关，无变化 ---
 const studentView = ref('main') 
 const navBarRef = ref(null)
 const navHeight = ref(88)
-
 const navTitle = computed(() => {
     if (studentView.value === 'numberInput') return '输入签到码'
     return '课堂签到'
 })
+const onBack = () => {
+    if (studentView.value !== 'main') {
+        studentView.value = 'main';
+    }
+}
 
+// --- 数据和计算属性 【改造】---
 const studentCode = ref(['', '', '', ''])
 const isStudentCodeValid = computed(() => studentCode.value.every(c => c !== '' && !isNaN(c)))
-const isAlreadyCheckedIn = computed(() => checkinStore.isStudentCheckedIn(userStore.userInfo.id))
 
+// 【改造】问候语现在也依赖新的 "studentHasCheckedIn" 状态
 const studentGreeting = computed(() => {
-  if (isAlreadyCheckedIn.value) return '你已成功签到，表现不错！👍'
+  if (checkinStore.studentHasCheckedIn) return '你已成功签到，表现不错！👍'
   if (!checkinStore.session.isActive) return '签到还未开始，请稍作等待。'
-  return `${userStore.userInfo.name || userStore.userInfo.englishName || '同学'}, 签到开始啦～`
+  return `${userStore.userInfo.name || '同学'}, 签到开始啦～`
 })
 
+// 【改造】按钮文本依赖 store 中的 method
 const studentButtonText = computed(() => {
-  if (isAlreadyCheckedIn.value) return '已签到'
-  if (!checkinStore.session.isActive) return '暂未设置'
-  return checkinStore.session.method === 'number' ? '数字签到' : '二维码签到'
+  if (checkinStore.studentHasCheckedIn) return '已签到'
+  if (!checkinStore.session.isActive) return '暂未开始'
+  return checkinStore.session.method === 'number' ? '输入数字码签到' : '扫码签到'
 })
 
+// --- 学生操作函数 【改造】---
+
+// 【改造】学生主按钮行为
 const studentAction = () => {
   if (checkinStore.session.method === 'number') {
     studentView.value = 'numberInput'
-  } else {
+  } else if (checkinStore.session.method === 'qr') {
     uni.scanCode({
       onlyFromCamera: true,
       success: (res) => {
-        if(res.result === checkinStore.session.code) {
-          const result = checkinStore.attemptCheckin({ id: userStore.userInfo.id, name: userStore.userInfo.name })
-          uni.showToast({ title: result.message, icon: result.success ? 'success' : 'none' })
-        } else {
-          uni.showToast({ title: '无效的签到码', icon: 'none' })
-        }
+        // 直接将扫描结果提交给 store action
+        checkinStore.studentSubmitCheckin(res.result)
+          .then(() => {
+            // 签到成功，更新前端状态
+            checkinStore.setStudentCheckedIn(true);
+          })
+          .catch(() => {
+            // 签到失败，提示已由 request.ts 处理
+          });
       },
-      fail: () => {
-        uni.showToast({ title: '取消扫码', icon: 'none' })
+      fail: (err) => {
+        if (err.errMsg.indexOf('cancel') === -1) {
+            uni.showToast({ title: '扫码失败，请重试', icon: 'none' })
+        }
       }
     })
   }
 }
 
+// 【改造】提交数字码
 const submitNumberCode = () => {
-  const code = studentCode.value.join('')
-  const result = checkinStore.attemptCheckin({ id: userStore.userInfo.id, name: userStore.userInfo.name }, code)
-  uni.showToast({ title: result.message, icon: result.success ? 'success' : 'none' })
-  if(result.success) {
-    studentView.value = 'main'
-  }
-}
+  if (!isStudentCodeValid.value) return;
+  const code = studentCode.value.join('');
 
-const onBack = () => {
-    if (studentView.value !== 'main') {
-        studentView.value = 'main';
-    }
+  uni.showLoading({ title: '正在提交...' });
+  checkinStore.studentSubmitCheckin(code)
+    .then(() => {
+      // 签到成功，更新前端状态并返回主视图
+      checkinStore.setStudentCheckedIn(true);
+      studentView.value = 'main';
+      studentCode.value = ['', '', '', '']; // 清空输入
+    })
+    .catch(() => {
+      // 失败后不清空，让用户可以修改
+    })
+    .finally(() => {
+      uni.hideLoading();
+    });
 }
 
 const formattedCurrentTime = computed(() => {

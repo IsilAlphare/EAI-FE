@@ -14,10 +14,19 @@ const _sfc_main = {
     const isTeacher = common_vendor.computed(() => userStore.userInfo.role === "TEACHER");
     common_vendor.onShow(() => {
       if (isTeacher.value) {
-        common_vendor.index.redirectTo({
-          url: "/pages/checkin/teacher/index"
-        });
+        common_vendor.index.redirectTo({ url: "/pages/checkin/teacher/index" });
+        return;
       }
+      common_vendor.index.showLoading({ title: "正在获取签到状态..." });
+      checkinStore.studentFetchActiveSession().then((res) => {
+        if (!res.isActive) {
+          checkinStore.resetStudentStatus();
+        }
+      }).catch(() => {
+        checkinStore.resetStudentStatus();
+      }).finally(() => {
+        common_vendor.index.hideLoading();
+      });
     });
     const studentView = common_vendor.ref("main");
     const navBarRef = common_vendor.ref(null);
@@ -27,55 +36,60 @@ const _sfc_main = {
         return "输入签到码";
       return "课堂签到";
     });
+    const onBack = () => {
+      if (studentView.value !== "main") {
+        studentView.value = "main";
+      }
+    };
     const studentCode = common_vendor.ref(["", "", "", ""]);
     const isStudentCodeValid = common_vendor.computed(() => studentCode.value.every((c) => c !== "" && !isNaN(c)));
-    const isAlreadyCheckedIn = common_vendor.computed(() => checkinStore.isStudentCheckedIn(userStore.userInfo.id));
     const studentGreeting = common_vendor.computed(() => {
-      if (isAlreadyCheckedIn.value)
+      if (checkinStore.studentHasCheckedIn)
         return "你已成功签到，表现不错！👍";
       if (!checkinStore.session.isActive)
         return "签到还未开始，请稍作等待。";
-      return `${userStore.userInfo.name || userStore.userInfo.englishName || "同学"}, 签到开始啦～`;
+      return `${userStore.userInfo.name || "同学"}, 签到开始啦～`;
     });
     const studentButtonText = common_vendor.computed(() => {
-      if (isAlreadyCheckedIn.value)
+      if (checkinStore.studentHasCheckedIn)
         return "已签到";
       if (!checkinStore.session.isActive)
-        return "暂未设置";
-      return checkinStore.session.method === "number" ? "数字签到" : "二维码签到";
+        return "暂未开始";
+      return checkinStore.session.method === "number" ? "输入数字码签到" : "扫码签到";
     });
     const studentAction = () => {
       if (checkinStore.session.method === "number") {
         studentView.value = "numberInput";
-      } else {
+      } else if (checkinStore.session.method === "qr") {
         common_vendor.index.scanCode({
           onlyFromCamera: true,
           success: (res) => {
-            if (res.result === checkinStore.session.code) {
-              const result = checkinStore.attemptCheckin({ id: userStore.userInfo.id, name: userStore.userInfo.name });
-              common_vendor.index.showToast({ title: result.message, icon: result.success ? "success" : "none" });
-            } else {
-              common_vendor.index.showToast({ title: "无效的签到码", icon: "none" });
-            }
+            checkinStore.studentSubmitCheckin(res.result).then(() => {
+              checkinStore.setStudentCheckedIn(true);
+            }).catch(() => {
+            });
           },
-          fail: () => {
-            common_vendor.index.showToast({ title: "取消扫码", icon: "none" });
+          fail: (err) => {
+            if (err.errMsg.indexOf("cancel") === -1) {
+              common_vendor.index.showToast({ title: "扫码失败，请重试", icon: "none" });
+            }
           }
         });
       }
     };
     const submitNumberCode = () => {
+      if (!isStudentCodeValid.value)
+        return;
       const code = studentCode.value.join("");
-      const result = checkinStore.attemptCheckin({ id: userStore.userInfo.id, name: userStore.userInfo.name }, code);
-      common_vendor.index.showToast({ title: result.message, icon: result.success ? "success" : "none" });
-      if (result.success) {
+      common_vendor.index.showLoading({ title: "正在提交..." });
+      checkinStore.studentSubmitCheckin(code).then(() => {
+        checkinStore.setStudentCheckedIn(true);
         studentView.value = "main";
-      }
-    };
-    const onBack = () => {
-      if (studentView.value !== "main") {
-        studentView.value = "main";
-      }
+        studentCode.value = ["", "", "", ""];
+      }).catch(() => {
+      }).finally(() => {
+        common_vendor.index.hideLoading();
+      });
     };
     const formattedCurrentTime = common_vendor.computed(() => {
       const now = /* @__PURE__ */ new Date();
@@ -126,7 +140,7 @@ const _sfc_main = {
         f: common_vendor.t(studentGreeting.value),
         g: common_vendor.t(formattedCurrentTime.value),
         h: common_vendor.t(studentButtonText.value),
-        i: !common_vendor.unref(checkinStore).session.isActive || isAlreadyCheckedIn.value,
+        i: !common_vendor.unref(checkinStore).session.isActive || common_vendor.unref(checkinStore).studentHasCheckedIn,
         j: common_vendor.o(studentAction)
       } : studentView.value === "numberInput" ? {
         l: common_vendor.f(studentCode.value, (item, index, i0) => {

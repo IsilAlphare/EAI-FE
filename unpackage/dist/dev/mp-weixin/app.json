@@ -7,7 +7,6 @@
     "pages/checkin/index",
     "pages/checkin/teacher/index",
     "pages/checkin/teacher/select-method",
-    "pages/checkin/teacher/number-setup/number-setup",
     "pages/checkin/teacher/number-setup",
     "pages/checkin/teacher/qr-active"
   ],

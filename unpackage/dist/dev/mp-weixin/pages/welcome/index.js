@@ -33,7 +33,7 @@ const _sfc_main = {
           setUserLoggedIn(currentUser);
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/welcome/index.vue:169", "自动登录检查失败:", error);
+        common_vendor.index.__f__("error", "at pages/welcome/index.vue:168", "自动登录检查失败:", error);
       }
     };
     const performAutoLogin = async (loginInfo) => {
@@ -47,7 +47,7 @@ const _sfc_main = {
           setUserLoggedIn(result.userInfo);
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/welcome/index.vue:186", "自动登录失败:", error);
+        common_vendor.index.__f__("error", "at pages/welcome/index.vue:185", "自动登录失败:", error);
         common_vendor.index.removeStorageSync("userLoginInfo");
       }
     };
@@ -63,7 +63,7 @@ const _sfc_main = {
           setUserLoggedIn(result.userInfo);
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/welcome/index.vue:207", "微信登录检查失败:", error);
+        common_vendor.index.__f__("error", "at pages/welcome/index.vue:206", "微信登录检查失败:", error);
       }
     };
     const setUserLoggedIn = (userData) => {
@@ -92,10 +92,10 @@ const _sfc_main = {
         common_vendor.index.switchTab({
           url: "/pages/index/index",
           success: () => {
-            common_vendor.index.__f__("log", "at pages/welcome/index.vue:247", "跳转成功");
+            common_vendor.index.__f__("log", "at pages/welcome/index.vue:246", "跳转成功");
           },
           fail: (err) => {
-            common_vendor.index.__f__("error", "at pages/welcome/index.vue:250", "跳转失败:", err);
+            common_vendor.index.__f__("error", "at pages/welcome/index.vue:249", "跳转失败:", err);
             common_vendor.index.navigateTo({
               url: "/pages/index/index"
             });

@@ -73,17 +73,40 @@ const navBarRef = ref(null)
 // 弹窗控制
 const aboutModalVisible = ref(false)
 
-// 页面导航
+
 const navigateTo = (url) => {
-  uni.navigateTo({
-    url: url,
-    fail: () => {
-      uni.showToast({
-        title: '页面暂未开发',
-        icon: 'none'
-      })
-    }
-  })
+  // 判断目标 URL 是否是签到页面的入口
+  if (url === '/pages/checkin/index') {
+    // 根据用户角色决定真正的目标页面
+    const targetUrl = userStore.userInfo.role === 'TEACHER' 
+      ? '/pages/checkin/teacher/index' // 教师端签到主页
+      : '/pages/checkin/index';       // 学生端签到主页
+
+    console.log(`角色: ${userStore.userInfo.role}, 导航到: ${targetUrl}`);
+
+    uni.navigateTo({
+      url: targetUrl,
+      fail: (err) => {
+        console.error('导航失败:', err);
+        uni.showToast({
+          title: '页面跳转失败',
+          icon: 'none'
+        })
+      }
+    });
+
+  } else {
+    // 对于其他非签到页面，保持原来的逻辑
+    uni.navigateTo({
+      url: url,
+      fail: () => {
+        uni.showToast({
+          title: '页面暂未开发',
+          icon: 'none'
+        })
+      }
+    });
+  }
 }
 
 // 打开关于我们弹窗
@@ -128,33 +151,33 @@ const goToProfile = () => {
 }
 
 // 测试uniCloud连接
-const testUniCloud = async () => {
-  try {
-    console.log('测试uniCloud连接...')
+// const testUniCloud = async () => {
+//   try {
+//     console.log('测试uniCloud连接...')
     
-    const result = await uniCloud.callFunction({
-      name: 'smsLogin',
-      data: {
-        action: 'test',
-        message: 'hello'
-      }
-    })
+//     const result = await uniCloud.callFunction({
+//       name: 'smsLogin',
+//       data: {
+//         action: 'test',
+//         message: 'hello'
+//       }
+//     })
     
-    console.log('连接成功:', result)
-    uni.showToast({
-      title: '连接成功',
-      icon: 'success'
-    })
+//     console.log('连接成功:', result)
+//     uni.showToast({
+//       title: '连接成功',
+//       icon: 'success'
+//     })
     
-  } catch (error) {
-    console.error('连接失败:', error)
-    uni.showToast({
-      title: '连接失败: ' + error.message,
-      icon: 'none',
-      duration: 3000
-    })
-  }
-}
+//   } catch (error) {
+//     console.error('连接失败:', error)
+//     uni.showToast({
+//       title: '连接失败: ' + error.message,
+//       icon: 'none',
+//       duration: 3000
+//     })
+//   }
+// }
 
 
 onMounted(

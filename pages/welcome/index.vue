@@ -65,11 +65,10 @@
 
         <!-- 产品介绍 -->
         <view class="description-section">
-          <text class="product-name">EAI智能英语教学平台小助手\n</text>
-          <!-- <text class="description-text">
-            融合AI技术与专业教学理念 \n
-            为英语学习提供智能化解决方案
-          </text> -->
+          <text class="product-name">EAI智能英语教学平台小助手内测版\n</text>
+          <text class="description-text">
+            \n v0.2.2 mock登录&课堂签到版 \n by XiaoYu
+          </text>
         </view>
 
         <!-- 已登录状态显示 -->

@@ -28,6 +28,17 @@ const _sfc_main = {
       );
     });
     const userStore = store_user.useUserStore();
+    const handleLogout = () => {
+      common_vendor.index.showModal({
+        title: "提示",
+        content: "确定要退出登录吗？",
+        success: (res) => {
+          if (res.confirm) {
+            userStore.clearUserInfo();
+          }
+        }
+      });
+    };
     const showCamera = common_vendor.ref(false);
     const showPhotoModal = common_vendor.ref(false);
     const avatarConfig = common_vendor.computed(() => utils_defaultUtils.getUserAvatarConfig(userStore.userInfo));
@@ -258,7 +269,8 @@ const _sfc_main = {
         }),
         av: common_vendor.o(hidePhotoOptions)
       }) : {}, {
-        aw: navHeight.value + "px"
+        aw: navHeight.value + "px",
+        ax: common_vendor.o(handleLogout)
       });
     };
   }

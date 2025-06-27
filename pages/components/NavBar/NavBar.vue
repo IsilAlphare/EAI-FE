@@ -5,7 +5,7 @@
     
     <!-- 胶囊区域占位 -->
     <view class="capsule-area" :style="{ height: capsuleAreaHeight + 'px' }">
-		<text v-if="canGoBack" class="back" @click="goBack"> 返回 </text>
+		<text v-if="!isHomePage" class="back" @click="goHome"> 返回 </text>
 	</view>
     
     <!-- 导航栏内容 - 显示在胶囊下方 -->
@@ -43,6 +43,7 @@ const statusBarHeight = ref(0)
 const capsuleAreaHeight = ref(44) // 胶囊区域高度
 const contentHeight = ref(50) // 内容区域高度
 const totalHeight = ref(100) // 总高度
+const isHomePage = ref(false)
 
 // 获取当前日期
 const getCurrentDate = () => {
@@ -85,27 +86,32 @@ const getSystemInfo = () => {
   totalHeight.value = statusBarHeight.value + capsuleAreaHeight.value + contentHeight.value + 2
   // #endif
 }
-const canGoBack = ref(false)
-
-const checkCanGoBack = () =>{
-	try{
-		const pages = getCurrentPages();
-		canGoBack.value = pages.length >1
-	}catch{
-		canGoBack.value = false
-	}
+// 1. 检查当前页面是否为首页
+const checkIfHomePage = () => {
+  const pages = getCurrentPages()
+  // 如果页面栈不存在或为空，则默认为首页
+  if (!pages || pages.length === 0) {
+    isHomePage.value = true
+    return
+  }
+  // 获取当前页面实例
+  const currentPage = pages[pages.length - 1]
+  // 判断当前页面的路由是否为首页路径
+  // 请确保你的首页路径是 'pages/index/index'
+  isHomePage.value = currentPage.route === 'pages/index/index'
 }
-const goBack = () =>{
-	if(canGoBack.value){
-		uni.navigateBack()
-	}
-	
+
+// 2. 修改点击事件，统一返回首页
+const goHome = () => {
+  uni.reLaunch({
+    url: '/pages/index/index'
+  })
 }
 
 onMounted(() => {
   getCurrentDate()
   getSystemInfo()
-  checkCanGoBack()
+  checkIfHomePage()
 })
 
 // 暴露总高度给父组件使用

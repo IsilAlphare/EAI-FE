@@ -27,6 +27,9 @@
             <text class="arrow">></text>
           </view>
           <view class="checkin-status">
+			<view class="status-item">
+			  <text class="label" style="color: firebrick;">mock测试时切换账号 请去个人中心手动登出，不要重新编译</text>
+			</view>
             <view class="status-item">
               <text class="label">签到人数: {{ checkinStore.checkedInCount }}/{{ checkinStore.session.totalStudentCount }}</text>
             </view>
@@ -64,9 +67,10 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted,onUnmounted } from 'vue'
 import NavBar from '@/pages/components/NavBar/NavBar.vue'
 import { useCheckinStore } from '@/store/checkin'
+import { onShow, onHide } from '@dcloudio/uni-app'
 
 const navBarRef = ref(null)
 const navHeight = ref(88)
@@ -77,6 +81,14 @@ onMounted(() => {
 
 const checkinStore = useCheckinStore()
 const greetingText = computed(() => checkinStore.session.isActive ? '签到进行中...' : '准备开始上课啦～')
+
+onShow(() => {
+  if (checkinStore.session.isActive) {
+    // ... startPolling() ...
+  } else {
+    // ... stopPolling() ...
+  }
+})
 
 // --- 恢复为单个时间戳计算属性 ---
 const formattedCurrentTime = computed(() => {
@@ -107,11 +119,54 @@ const navigateTo = (url) => {
   uni.navigateTo({ url })
 }
 
+const onBack = () => {
+    uni.navigateTo({
+    	url:"/pages/index/index"
+    })
+}
+
+const timer = ref(null) // 【新增】用于存放定时器ID
+
+// 【新增】页面显示时开始轮询
+onShow(() => {
+  if (checkinStore.session.isActive) {
+    // 立即执行一次
+    checkinStore.fetchCheckinStatus();
+    // 每5秒轮询一次
+    timer.value = setInterval(() => {
+      checkinStore.fetchCheckinStatus();
+    }, 5000);
+  }
+})
+
+// 【新增】页面隐藏时停止轮询，节省资源
+onHide(() => {
+  if (timer.value) {
+    clearInterval(timer.value);
+    timer.value = null;
+  }
+})
+
+// 【新增】组件卸载时也要清理定时器
+onUnmounted(() => {
+  if (timer.value) {
+    clearInterval(timer.value);
+  }
+})
+
 const endCheckinConfirm = () => {
   uni.showModal({
     title: '确认',
     content: '确定要结束本次签到吗？',
-    success: (res) => { if (res.confirm) checkinStore.endCheckin() }
+    success: (res) => { 
+      if (res.confirm) {
+        uni.showLoading({ title: '正在结束...' });
+        // 【改造】调用 store 的 action
+        checkinStore.endCheckin().finally(() => {
+          uni.hideLoading();
+        });
+      }
+    }
   })
 }
 </script>

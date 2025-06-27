@@ -23,10 +23,8 @@ const userStore = useUserStore()
 // 登录成功处理
 const handleLoginSuccess = (result) => {
   console.log('登录成功结果:', result)
-  
   // 保存用户信息到store
   userStore.setUserInfo(result.userInfo)
-  
   // 保存token
   uni.setStorageSync('token', result.token)
   uni.setStorageSync('loginType', result.loginType)

@@ -23,6 +23,10 @@ const _sfc_main = {
     });
     const checkinStore = store_checkin.useCheckinStore();
     const greetingText = common_vendor.computed(() => checkinStore.session.isActive ? "签到进行中..." : "准备开始上课啦～");
+    common_vendor.onShow(() => {
+      if (checkinStore.session.isActive)
+        ;
+    });
     const formattedCurrentTime = common_vendor.computed(() => {
       const now = /* @__PURE__ */ new Date();
       const year = now.getFullYear();
@@ -48,13 +52,37 @@ const _sfc_main = {
       }
       common_vendor.index.navigateTo({ url });
     };
+    const timer = common_vendor.ref(null);
+    common_vendor.onShow(() => {
+      if (checkinStore.session.isActive) {
+        checkinStore.fetchCheckinStatus();
+        timer.value = setInterval(() => {
+          checkinStore.fetchCheckinStatus();
+        }, 5e3);
+      }
+    });
+    common_vendor.onHide(() => {
+      if (timer.value) {
+        clearInterval(timer.value);
+        timer.value = null;
+      }
+    });
+    common_vendor.onUnmounted(() => {
+      if (timer.value) {
+        clearInterval(timer.value);
+      }
+    });
     const endCheckinConfirm = () => {
       common_vendor.index.showModal({
         title: "确认",
         content: "确定要结束本次签到吗？",
         success: (res) => {
-          if (res.confirm)
-            checkinStore.endCheckin();
+          if (res.confirm) {
+            common_vendor.index.showLoading({ title: "正在结束..." });
+            checkinStore.endCheckin().finally(() => {
+              common_vendor.index.hideLoading();
+            });
+          }
         }
       });
     };

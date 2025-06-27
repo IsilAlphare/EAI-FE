@@ -9,6 +9,7 @@
           <view class="code-inputs">
             <input v-for="(item, index) in numberCode" :key="index" v-model="numberCode[index]" type="number" maxlength="1"/>
           </view>
+		  <button class="random-button" style="color: firebrick;" >重要：mock测试时请固定输入 2025</button>
           <button class="random-button" @click="generateRandomCode">随机生成</button>
         </view>
         <button class="start-button" :disabled="!isCodeValid" @click="startNumberCheckin">开始签到</button>
@@ -41,11 +42,25 @@ const generateRandomCode = () => {
   numberCode.value = code.split('')
 }
 
+// 【改造】startNumberCheckin 函数
 const startNumberCheckin = () => {
   if (!isCodeValid.value) return;
-  const code = numberCode.value.join('')
-  checkinStore.startCheckin({ method: 'number', code })
-  uni.reLaunch({ url: '/pages/checkin/teacher/index' })
+  const code = numberCode.value.join('');
+
+  uni.showLoading({ title: '正在创建...' });
+
+  // 调用改造后的 action，传入 method 和 code
+  checkinStore.createCheckin({ method: 'number', code: code })
+    .then(() => {
+      // 创建成功后，签到信息已存入 store，返回教师主页显示
+      uni.reLaunch({ url: '/pages/checkin/teacher/index' });
+    })
+    .catch(() => {
+      // 失败提示由 request.ts 自动处理
+    })
+    .finally(() => {
+      uni.hideLoading();
+    });
 }
 </script>
 

@@ -1,110 +1,180 @@
+// store/checkin.ts 
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { 
+  createCheckinApi, 
+  getCheckinStatusApi, 
+  endCheckinApi,
+  getActiveCheckinApi,
+  submitCheckinApi
+} from '@/api/checkin' // .ts 后缀在 import 中通常可以省略
 
-// 定义签到会话的数据结构
-interface ICheckinSession {
-  isActive: boolean; // 是否有签到正在进行
-  method: 'none' | 'number' | 'qr'; // 当前签到方式
-  code: string; // 4位数字码或二维码的唯一标识
-  classes: string[]; // 签到班级
-  startTime: number | null; // 开始时间戳
-  endTime: number | null; // 结束时间戳
-  checkedInStudents: { id: number; name: string; time: number }[]; // 已签到学生列表
-  totalStudentCount: number; // 签到总人数
-}
-
-// 默认状态
-const defaultSession: ICheckinSession = {
-  isActive: false,
-  method: 'none',
-  code: '',
-  classes: [],
-  startTime: null,
-  endTime: null,
-  checkedInStudents: [],
-  totalStudentCount: 48 // 模拟一个班级总人数
+// 定义 session state 的类型，让代码更健壮
+interface SessionState {
+  isActive: boolean;
+  checkinId: string | null;
+  method: 'qr' | 'number' | null;
+  code: string | null;
+  totalStudentCount: number;
+  checkedInStudents: Array<{ id: string; name: string; }>; // 假设学生对象包含 id 和 name
 }
 
 export const useCheckinStore = defineStore('checkin', () => {
-  // 签到会话的实时状态
-  const session = ref<ICheckinSession>({ ...defaultSession })
+  // 【1. 定义初始状态】
+	const getInitialState = (): SessionState => ({
+	  isActive: false,
+	  checkinId: null,
+	  method: null,
+	  code: null,
+	  totalStudentCount: 50,
+	  checkedInStudents: [],
+	});
 
-  // --- 计算属性 ---
-  // 已签到人数
-  const checkedInCount = computed(() => session.value.checkedInStudents.length)
-  // 检查某个学生是否已签到
-  const isStudentCheckedIn = (studentId: number) => {
-    return session.value.checkedInStudents.some(s => s.id === studentId)
-  }
+	const getInitialStudentState = () => false;
 
-  // --- 教师端 Actions ---
-  /**
-   * 教师发起一个签到
-   * @param config - 签到配置
-   */
-  const startCheckin = (config: { method: 'number' | 'qr'; code: string; }) => {
-    session.value.isActive = true
-    session.value.method = config.method
-    session.value.code = config.code
-    session.value.startTime = Date.now()
-    // 可以在这里设置一个默认的结束时间，比如5分钟后
-    session.value.endTime = Date.now() + 5 * 60 * 1000 
-    session.value.checkedInStudents = [] // 清空上次签到的人员
-  }
+	// State
+	const session = ref<SessionState>(getInitialState());
+	const studentHasCheckedIn = ref(getInitialStudentState());
 
-  /**
-   * 教师更新签到码
-   * @param newCode - 新的码
-   */
-  const regenerateCode = (newCode: string) => {
-    if (session.value.isActive) {
-      session.value.code = newCode
+  // Getter
+  const checkedInCount = computed(() => session.value.checkedInStudents.length);
+
+  // --- Actions ---
+
+  const fetchCheckinStatus = async () => {
+    if (!session.value.isActive || !session.value.checkinId) {
+      return;
     }
-  }
-
-  /**
-   * 教师结束签到
-   */
-  const endCheckin = () => {
-    session.value = { ...defaultSession }
-  }
-
-
-  // --- 学生端 Actions ---
-  /**
-   * 学生尝试签到
-   * @param student - 学生信息
-   * @param inputCode - 学生输入的数字码 (可选)
-   * @returns { success: boolean, message: string }
-   */
-  const attemptCheckin = (student: { id: number, name: string }, inputCode?: string) => {
-    if (!session.value.isActive) {
-      return { success: false, message: '签到尚未开始' }
+    try {
+      const res = await getCheckinStatusApi(session.value.checkinId!);
+      session.value.checkedInStudents = res.checkedInStudents;
+    } catch (error) {
+      console.error('【教师端】X. 轮询API失败，进入 catch 块', error); // <-- 日志3
+      // 如果轮询失败，是不是应该重置状态？
+      // 比如，如果 error.code 是 404 (Not Found)，说明签到已不存在
+      // if (error?.code === 404) {
+      //   console.log('【教师端】签到已不存在，重置前端状态');
+      //   endCheckin(); // 调用 endCheckin 来清理状态
+      // }
     }
-    if (isStudentCheckedIn(student.id)) {
-      return { success: false, message: '您已签到，请勿重复操作' }
+  };
+
+  const createCheckin = async ({ method, code = null }: { method: 'qr' | 'number', code?: string | null }) => {
+    try {
+      const requestData: { method: string, code?: string } = { method };
+      if (method === 'number' && code) {
+        requestData.code = code;
+      }
+  
+      const res = await createCheckinApi(requestData);
+  
+      session.value.isActive = true;
+      session.value.checkinId = res.checkinId;
+      session.value.method = method;
+  
+      if (method === 'number') {
+        session.value.code = code || res.code; 
+      } else {
+        session.value.code = res.qrCodeContent;
+      }
+  
+      session.value.checkedInStudents = [];
+      // 签到创建时，学生肯定还没签到，重置此状态
+      resetStudentStatus();
+      return Promise.resolve();
+    } catch (error) {
+      console.error("创建签到失败:", error);
+      return Promise.reject(error);
     }
-    // 如果是数字签到，验证数字码
-    if (session.value.method === 'number' && inputCode !== session.value.code) {
-      return { success: false, message: '签到码错误' }
+  };
+
+  const endCheckin = async () => {
+    // 增加一个保护，防止在没有签到时调用
+    if (!session.value.checkinId) return;
+
+    try {
+      await endCheckinApi({ checkinId: session.value.checkinId });
+    } catch (error) {
+      console.error("调用结束签到API失败(但仍会重置前端状态):", error);
+    } finally {
+      // 无论API调用成功与否，都重置前端状态，保证UI一致性
+      session.value.isActive = false;
+      session.value.checkinId = null;
+      session.value.method = null;
+      session.value.code = null;
+      session.value.checkedInStudents = [];
+      resetStudentStatus(); // 学生端的签到状态也一并重置
     }
+  };
 
-    // 签到成功
-    session.value.checkedInStudents.push({ ...student, time: Date.now() })
-    return { success: true, message: '签到成功！' }
-  }
+  const studentFetchActiveSession = async () => {
+    console.log('【学生端】1. 开始执行 studentFetchActiveSession'); // <-- 日志1
+    try {
+      const res = await getActiveCheckinApi();
+      console.log('【学生端】2. API 调用成功，收到的原始 data:', res); // <-- 日志2
+  
+      session.value.isActive = res.isActive;
+      if (res.isActive) {
+        session.value.checkinId = res.checkinId;
+        session.value.method = res.method;
+        console.log('【学生端】3. 判断为有活动签到，设置 session.isActive = true'); // <-- 日志3
+      } else {
+        resetStudentStatus();
+        console.log('【学生端】3. 判断为无活动签到，设置 session.isActive = false'); // <-- 日志4
+      }
+      return Promise.resolve(res);
+    } catch (error) {
+      console.error('【学生端】X. API 调用失败，进入 catch 块', error); // <-- 日志5
+      session.value.isActive = false; // 全局状态在这里被修改了！
+      resetStudentStatus();
+      return Promise.reject(error);
+    }
+  };
 
+  const studentSubmitCheckin = async (code: string) => {
+    if (!session.value.checkinId) {
+      uni.showToast({ title: '当前无签到任务', icon: 'none' });
+      return Promise.reject({ message: 'No active checkin' });
+    }
+    try {
+      await submitCheckinApi({ checkinId: session.value.checkinId, code });
+      uni.showToast({ title: '签到成功！', icon: 'success' });
+      // 签到成功后，更新状态
+      setStudentCheckedIn(true);
+      return Promise.resolve();
+    } catch (error) {
+      return Promise.reject(error);
+    }
+  };
+  
+  const setStudentCheckedIn = (status: boolean) => {
+      studentHasCheckedIn.value = status;
+  };
+    
+  const resetStudentStatus = () => {
+      studentHasCheckedIn.value = false;
+  };
+  
+	
+  // 【2. 创建 $reset 函数】
+	const $reset = () => {
+	  session.value = getInitialState();
+	  studentHasCheckedIn.value = getInitialStudentState();
+	  console.log('【checkinStore】状态已手动重置！');
+	}
 
-  return {
-    session,
-    checkedInCount,
-    isStudentCheckedIn,
-    startCheckin,
-    regenerateCode,
-    endCheckin,
-    attemptCheckin,
-  }
-}, {
-  // 推荐：为了让签到状态在小程序关闭后也能保留（模拟真实场景），可以开启持久化
-  persist: true
-})
+	// 【3. 确保导出 $reset】
+	return {
+	  session,
+	  studentHasCheckedIn,
+	  checkedInCount,
+	  createCheckin,          
+	  fetchCheckinStatus, 
+	  endCheckin,
+	  studentFetchActiveSession,
+	  studentSubmitCheckin,
+	  setStudentCheckedIn,
+	  resetStudentStatus, // 你之前已经有了一个类似功能的函数，也可以用它
+	  $reset, // <-- 导出我们新的标准重置函数
+	};
+});

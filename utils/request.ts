@@ -1,4 +1,4 @@
-// utils/request.js
+// utils/request.ts
 import { useUserStore } from '@/store/user'
 
 // 从Apifox获取你的项目Mock地址

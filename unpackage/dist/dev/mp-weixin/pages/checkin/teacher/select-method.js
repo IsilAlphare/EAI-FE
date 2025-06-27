@@ -20,12 +20,16 @@ const _sfc_main = {
           navHeight.value = val;
       }, { immediate: true });
     });
-    const checkinStore = store_checkin.useCheckinStore();
     const navigateTo = (url) => common_vendor.index.navigateTo({ url });
+    const checkinStore = store_checkin.useCheckinStore();
     const startQrCheckin = () => {
-      const code = `checkin_qr_${Date.now()}`;
-      checkinStore.startCheckin({ method: "qr", code });
-      common_vendor.index.redirectTo({ url: "/pages/checkin/teacher/qr-active" });
+      common_vendor.index.showLoading({ title: "正在创建..." });
+      checkinStore.createCheckin("qr").then(() => {
+        common_vendor.index.redirectTo({ url: "/pages/checkin/teacher/qr-active" });
+      }).catch(() => {
+      }).finally(() => {
+        common_vendor.index.hideLoading();
+      });
     };
     return (_ctx, _cache) => {
       return {

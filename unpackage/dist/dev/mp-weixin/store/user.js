@@ -42,11 +42,15 @@ const useUserStore = common_vendor.defineStore("user", () => {
     userInfo.value.userAvatar = "";
   };
   const clearUserInfo = () => {
+    common_vendor.index.__f__("log", "at store/user.ts:66", "【登出】执行 clearUserInfo...");
     userInfo.value = { ...defaultUserInfo };
     isLoggedIn.value = false;
     common_vendor.index.removeStorageSync("token");
     common_vendor.index.removeStorageSync("loginType");
     common_vendor.index.removeStorageSync("userLoginInfo");
+    common_vendor.index.reLaunch({
+      url: "/pages/login/index"
+    });
   };
   const resetUserInfo = () => {
     userInfo.value = { ...defaultUserInfo };

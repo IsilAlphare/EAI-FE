@@ -51,13 +51,6 @@
 			}
 		},
 		{
-			"path" : "pages/checkin/teacher/number-setup/number-setup",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
-			}
-		},
-		{
 			"path" : "pages/checkin/teacher/number-setup",
 			"style" : 
 			{

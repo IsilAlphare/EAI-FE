@@ -14,23 +14,38 @@ const _sfc_main = {
     const navBarRef = common_vendor.ref(null);
     const aboutModalVisible = common_vendor.ref(false);
     const navigateTo = (url) => {
-      common_vendor.index.navigateTo({
-        url,
-        fail: () => {
-          common_vendor.index.showToast({
-            title: "页面暂未开发",
-            icon: "none"
-          });
-        }
-      });
+      if (url === "/pages/checkin/index") {
+        const targetUrl = userStore.userInfo.role === "TEACHER" ? "/pages/checkin/teacher/index" : "/pages/checkin/index";
+        common_vendor.index.__f__("log", "at pages/index/index.vue:85", `角色: ${userStore.userInfo.role}, 导航到: ${targetUrl}`);
+        common_vendor.index.navigateTo({
+          url: targetUrl,
+          fail: (err) => {
+            common_vendor.index.__f__("error", "at pages/index/index.vue:90", "导航失败:", err);
+            common_vendor.index.showToast({
+              title: "页面跳转失败",
+              icon: "none"
+            });
+          }
+        });
+      } else {
+        common_vendor.index.navigateTo({
+          url,
+          fail: () => {
+            common_vendor.index.showToast({
+              title: "页面暂未开发",
+              icon: "none"
+            });
+          }
+        });
+      }
     };
     const openAboutModal = () => {
       aboutModalVisible.value = true;
-      common_vendor.index.__f__("log", "at pages/index/index.vue:92", "点击");
-      common_vendor.index.__f__("log", "at pages/index/index.vue:93", aboutModalVisible.value);
+      common_vendor.index.__f__("log", "at pages/index/index.vue:115", "点击");
+      common_vendor.index.__f__("log", "at pages/index/index.vue:116", aboutModalVisible.value);
     };
     const onAboutModalClose = () => {
-      common_vendor.index.__f__("log", "at pages/index/index.vue:98", "关于我们弹窗已关闭");
+      common_vendor.index.__f__("log", "at pages/index/index.vue:121", "关于我们弹窗已关闭");
     };
     const userStore = store_user.useUserStore();
     const avatarConfig = common_vendor.computed(() => {
@@ -52,30 +67,6 @@ const _sfc_main = {
       common_vendor.index.navigateTo({
         url: "/pages/profile/index"
       });
-    };
-    const testUniCloud = async () => {
-      try {
-        common_vendor.index.__f__("log", "at pages/index/index.vue:133", "测试uniCloud连接...");
-        const result = await common_vendor.nr.callFunction({
-          name: "smsLogin",
-          data: {
-            action: "test",
-            message: "hello"
-          }
-        });
-        common_vendor.index.__f__("log", "at pages/index/index.vue:143", "连接成功:", result);
-        common_vendor.index.showToast({
-          title: "连接成功",
-          icon: "success"
-        });
-      } catch (error) {
-        common_vendor.index.__f__("error", "at pages/index/index.vue:150", "连接失败:", error);
-        common_vendor.index.showToast({
-          title: "连接失败: " + error.message,
-          icon: "none",
-          duration: 3e3
-        });
-      }
     };
     common_vendor.onMounted(
       async () => {

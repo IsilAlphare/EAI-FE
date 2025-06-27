@@ -7,23 +7,8 @@
           <text class="title">二维码签到</text>
         </view>
         <view class="qr-code-area">
-          <!-- 
-            使用 tki-qrcode 组件, 这是一个专门为 uni-app 打造的组件，https://ext.dcloud.net.cn/plugin?id=39
-			太不容易了，看到这个插件能生效都要哭了。
-			之前试了uqrcodejs，怎么都不行
-			weapp-qrcode-vue3，在小红书公司私有npm库中没有
-			vue-qr, 为web设计不兼容小程序这种没有window/document挂载的情况
-            - ref="qrcodeRef":  用来在脚本中获取组件实例，以备不时之需。
-            - cid="qrcode-canvas": 给内部的 canvas 一个唯一的ID，防止冲突。
-            - :val="qrVal":     【核心】将二维码的内容绑定到 qrVal 这个响应式变量上。
-            - :onval="true":    【核心】当 val 的值变化时，自动重新生成二维码。这让更新变得非常简单。
-            - :loadMake="true": 页面加载时，如果 val 有值，就自动生成。
-            - :size="400":      二维码的尺寸。
-            - unit="rpx":       尺寸的单位是 rpx，符合 uni-app 开发习惯。
-           -->
           <tki-qrcode
             v-if="qrVal"
-            ref="qrcodeRef"
             cid="qrcode-canvas"
             :val="qrVal"
             :size="180"
@@ -33,67 +18,94 @@
             background="#ffffff"
             foreground="#000000"
           />
+          <text v-else class="tip">正在生成二维码...</text>
           <text class="tip">让学生扫描此码进行签到</text>
         </view>
         <view class="status-preview">
+            <!-- 【无变化】数据源依然是 store -->
             <text>已签到: {{ checkinStore.checkedInCount }}/{{ checkinStore.session.totalStudentCount }}</text>
         </view>
-        <button class="update-button" @click="regenerateQrCode">更新二维码</button>
+        <button class="update-button" @click="goBackToIndex">查看签到详情</button>
       </view>
     </view>
   </view>
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue' // 【新增】onUnmounted
 import NavBar from '@/pages/components/NavBar/NavBar.vue'
 import { useCheckinStore } from '@/store/checkin'
-import { onReady } from '@dcloudio/uni-app'
-// 导入 tki-qrcode 组件。
-// 注意：请根据您项目中插件的实际存放路径调整此行代码。
-// 如果您的 HBuilderX 使用了 uni_modules 模式，可能无需手动导入，可以先注释掉这行试试。
-import TkiQrcode from '@/components/tki-qrcode/tki-qrcode.vue' 
+import { onReady, onShow, onHide } from '@dcloudio/uni-app' // 【新增】onShow, onHide
+import TkiQrcode from '@/components/tki-qrcode/tki-qrcode.vue'
 
 // --- NavBar 相关的代码保持不变 ---
 const navBarRef = ref(null)
 const navHeight = ref(88)
 const contentWrapperStyle = computed(() => ({ paddingTop: `${navHeight.value}px` }))
 onMounted(() => {
-  watch(() => navBarRef.value?.totalNavHeight, (val) => { 
-    if (val) navHeight.value = val 
-  }, { immediate: true })
+  watch(() => navBarRef.value?.totalNavHeight, (val) => { if (val) navHeight.value = val }, { immediate: true })
 })
 // ---
 
 const checkinStore = useCheckinStore()
-
-// 创建一个 ref 来持有二维码组件的实例 (可选，因为 onval=true 已经实现了自动更新)
-const qrcodeRef = ref(null)
-// 创建一个 ref 来绑定二维码的内容，这是与组件通信的关键
 const qrVal = ref('')
+const timer = ref(null) // 【新增】轮询定时器
 
-// 更新二维码的函数
-const regenerateQrCode = () => {
-  const newCode = `checkin_qr_${Date.now()}`
-  checkinStore.regenerateCode(newCode)
-  
-  // 核心逻辑：只需要更新这个值，组件就会因为 :onval="true" 而自动重绘
-  qrVal.value = newCode
-  
-  uni.showToast({ title: '二维码已更新', icon: 'success' })
+// 【改造】不再需要 regenerateQrCode 函数
+
+const goBackToIndex = () => {
+    // 使用 reLaunch 确保主页能正确刷新并开始轮询
+    uni.reLaunch({ url: '/pages/checkin/teacher/index' })
 }
 
-// 页面加载完成后设置初始的二维码内容
+// 【新增】开始轮询获取签到状态
+const startPolling = () => {
+  stopPolling() // 先停止旧的，防止重复
+  checkinStore.fetchCheckinStatus() // 立即获取一次
+  timer.value = setInterval(() => {
+    checkinStore.fetchCheckinStatus()
+  }, 5000) // 每5秒一次
+}
+
+// 【新增】停止轮询
+const stopPolling = () => {
+  if (timer.value) {
+    clearInterval(timer.value)
+    timer.value = null
+  }
+}
+
+// 【改造】onReady, 页面准备好时设置二维码
 onReady(() => {
-  if (checkinStore.session.isActive && checkinStore.session.code) {
-    // 设置初始值，组件会因为 :loadMake="true" 自动生成
-    qrVal.value = checkinStore.session.code
+  // 从 store 中获取二维码内容
+  const qrCodeContent = checkinStore.session.code
+  if (checkinStore.session.isActive && qrCodeContent) {
+    qrVal.value = qrCodeContent
   } else {
-    uni.showToast({ title: '签到已结束', icon: 'none', duration: 1500, mask: true });
+    // 如果 store 中没有签到信息，说明是异常进入，提示并返回
+    uni.showToast({ title: '签到信息无效', icon: 'none', duration: 1500, mask: true });
     setTimeout(() => uni.navigateBack(), 1500);
   }
 })
+
+// 【新增】页面显示时开始轮询，隐藏时停止
+onShow(() => {
+    if (checkinStore.session.isActive) {
+        startPolling()
+    }
+})
+
+onHide(() => {
+    stopPolling()
+})
+
+// 【新增】组件卸载时也要确保清除定时器
+onUnmounted(() => {
+    stopPolling()
+})
+
 </script>
+
 
 <style scoped>
 .teacher-container { 

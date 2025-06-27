@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { IUserInfo } from '../services/user'
 import { ref, computed} from 'vue'
 import { generateDefaultAvatar } from '@/utils/defaultUtils'
+import { useCheckinStore } from './checkin'
 
 const defaultUserInfo: IUserInfo = {
   id: 0,
@@ -62,13 +63,23 @@ export const useUserStore = defineStore('user', () => {
   
   // 清除用户信息
   const clearUserInfo = () => {
-    userInfo.value = { ...defaultUserInfo }
-    isLoggedIn.value = false
-    // 清除本地存储
-    uni.removeStorageSync('token')
-    uni.removeStorageSync('loginType')
-    uni.removeStorageSync('userLoginInfo')
-  }
+	  console.log('【登出】执行 clearUserInfo...'); // 加个日志方便调试
+	  userInfo.value = { ...defaultUserInfo };
+	  isLoggedIn.value = false;
+
+	  uni.removeStorageSync('token');
+	  uni.removeStorageSync('loginType');
+	  uni.removeStorageSync('userLoginInfo');
+	  
+		//仅前端单测时注释：有后端时请保留
+		//保留checkinStore中的模拟数据
+	  // const checkinStore = useCheckinStore();
+	  // checkinStore.$reset(); // 调用 Pinia 内置的 reset 方法，它会把 checkinStore 恢复到初始状态
+
+	  uni.reLaunch({
+		url: '/pages/login/index'
+	  });
+	}
   
   // 重置用户信息到默认值
   const resetUserInfo = () => {
