@@ -50,7 +50,7 @@
         <view class="description-section">
           <text class="product-name">EAI智能英语教学平台小助手内测版\n</text>
           <text class="description-text">
-            \n v0.3.0 本地登录&课堂签到版 \n by XiaoYu LiuLuLin
+            \n v0.4.0 线上版&二维码签到版 \n by XiaoYu LiuLuLin
           </text>
         </view>
 

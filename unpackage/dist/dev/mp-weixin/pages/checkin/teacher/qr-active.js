@@ -1,13 +1,12 @@
 "use strict";
 const common_vendor = require("../../../common/vendor.js");
 const store_checkin = require("../../../store/checkin.js");
-const store_user = require("../../../store/user.js");
 const store_checkinConfig = require("../../../store/checkin-config.js");
 if (!Math) {
-  (NavBar + TkiQrcode)();
+  (NavBar + tkiQrcode)();
 }
 const NavBar = () => "../../components/NavBar/NavBar.js";
-const TkiQrcode = () => "../../../components/tki-qrcode/tki-qrcode.js";
+const tkiQrcode = () => "../../../components/tki-qrcode/tki-qrcode.js";
 const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
   __name: "qr-active",
   setup(__props) {
@@ -24,32 +23,46 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
       }, { immediate: true });
     });
     const checkinStore = store_checkin.useCheckinStore();
-    store_user.useUserStore();
     const configStore = store_checkinConfig.useCheckinConfigStore();
-    const timer = common_vendor.ref(null);
-    const startQrCheckin = async () => {
-      const { courseId, classIds, teacherId } = configStore.config;
+    const isCreating = common_vendor.ref(false);
+    let timer = null;
+    const createQrCheckin = async () => {
+      isCreating.value = true;
+      common_vendor.index.showLoading({ title: "正在创建签到中..." });
+      const { courseId, classIds, teacherId, time } = configStore.config;
       if (!teacherId || !classIds || classIds.length === 0) {
-        common_vendor.index.showToast({ title: "参数缺失，请重新发起签到", icon: "none" });
+        common_vendor.index.hideLoading();
+        common_vendor.index.showToast({ title: "班级信息缺失，请返回重试", icon: "none" });
         setTimeout(() => common_vendor.index.reLaunch({ url: "/pages/checkin/teacher/index" }), 1500);
+        isCreating.value = false;
         return;
       }
-      common_vendor.index.showLoading({ title: "正在创建签到..." });
       try {
-        await checkinStore.createCheckin({
-          method: "qr",
-          teacherId: String(teacherId),
-          courseId,
-          classIds,
-          code: null
-        });
+        if (checkinStore.session.isActive && checkinStore.session.method === "qr") {
+          startPolling();
+          isCreating.value = false;
+        } else {
+          let checkCount = 0;
+          const interval = setInterval(() => {
+            if (checkinStore.session.isActive && checkinStore.session.method === "qr") {
+              clearInterval(interval);
+              startPolling();
+              isCreating.value = false;
+              common_vendor.index.hideLoading();
+            }
+            checkCount++;
+            if (checkCount > 10) {
+              clearInterval(interval);
+              common_vendor.index.hideLoading();
+              common_vendor.index.showToast({ title: "创建签到任务失败", icon: "none" });
+              setTimeout(() => common_vendor.index.reLaunch({ url: "/pages/checkin/teacher/index" }), 1500);
+              isCreating.value = false;
+            }
+          }, 500);
+        }
+      } catch (e) {
         common_vendor.index.hideLoading();
-        common_vendor.index.showToast({ title: "签到任务发起成功", icon: "success" });
-        startPolling();
-      } catch (error) {
-        common_vendor.index.hideLoading();
-        common_vendor.index.__f__("error", "at pages/checkin/teacher/qr-active.vue:85", "发起签到失败:", error);
-        common_vendor.index.showToast({ title: "创建签到失败，请稍后重试", icon: "none" });
+        common_vendor.index.showToast({ title: "创建签到失败", icon: "none" });
         setTimeout(() => {
           common_vendor.index.reLaunch({ url: "/pages/checkin/teacher/index" });
         }, 1500);
@@ -59,29 +72,19 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
       stopPolling();
       if (checkinStore.session.isActive && checkinStore.session.signTaskId) {
         checkinStore.fetchCheckinStatus();
-        timer.value = setInterval(() => {
+        timer = setInterval(() => {
           checkinStore.fetchCheckinStatus();
         }, 5e3);
       }
     };
     const stopPolling = () => {
-      if (timer.value) {
-        clearInterval(timer.value);
-        timer.value = null;
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
       }
     };
-    common_vendor.onLoad((options) => {
-      if (checkinStore.session.isActive && checkinStore.session.method === "qr") {
-        startPolling();
-      } else {
-        const { courseId, classIds, teacherId, method } = configStore.config;
-        if (teacherId === null || teacherId === void 0 || classIds.length === 0 || method === null) {
-          common_vendor.index.showToast({ title: "参数缺失，请重新发起签到", icon: "none" });
-          setTimeout(() => common_vendor.index.reLaunch({ url: "/pages/checkin/teacher/index" }), 1500);
-          return;
-        }
-        startQrCheckin();
-      }
+    common_vendor.onLoad(() => {
+      createQrCheckin();
     });
     common_vendor.onShow(() => {
       if (checkinStore.session.isActive && checkinStore.session.method === "qr") {
@@ -89,10 +92,15 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
       }
     });
     common_vendor.onHide(() => {
-      stopPolling();
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
     });
     common_vendor.onUnmounted(() => {
-      stopPolling();
+      if (timer) {
+        clearInterval(timer);
+      }
     });
     const endCheckinConfirm = () => {
       common_vendor.index.showModal({
@@ -103,11 +111,7 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
             common_vendor.index.showLoading({ title: "正在结束..." });
             checkinStore.endCheckin().finally(() => {
               common_vendor.index.hideLoading();
-              if (timer.value) {
-                clearInterval(timer.value);
-                timer.value = null;
-              }
-              common_vendor.index.redirectTo({ url: "/pages/checkin/teacher/index" });
+              common_vendor.index.reLaunch({ url: "/pages/checkin/teacher/index" });
             });
           }
         }
@@ -122,9 +126,9 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
           title: "二维码签到",
           showBack: true
         }),
-        c: common_vendor.unref(checkinStore).session.isActive
-      }, common_vendor.unref(checkinStore).session.isActive ? {
-        d: common_vendor.p({
+        c: isCreating.value
+      }, isCreating.value ? {} : common_vendor.unref(checkinStore).session.isActive && common_vendor.unref(checkinStore).session.code ? {
+        e: common_vendor.p({
           cid: "qrcode-canvas",
           val: common_vendor.unref(checkinStore).session.code,
           size: 200,
@@ -136,10 +140,11 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
           ["using-2d-canvas"]: true
         })
       } : {}, {
-        e: common_vendor.t(common_vendor.unref(checkinStore).checkedInCount),
-        f: common_vendor.t(common_vendor.unref(checkinStore).session.totalStudentCount),
-        g: common_vendor.o(endCheckinConfirm),
-        h: common_vendor.s(contentWrapperStyle.value)
+        d: common_vendor.unref(checkinStore).session.isActive && common_vendor.unref(checkinStore).session.code,
+        f: common_vendor.t(common_vendor.unref(checkinStore).checkedInCount),
+        g: common_vendor.t(common_vendor.unref(checkinStore).session.totalStudentCount),
+        h: common_vendor.o(endCheckinConfirm),
+        i: common_vendor.s(contentWrapperStyle.value)
       });
     };
   }

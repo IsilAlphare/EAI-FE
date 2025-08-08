@@ -2,7 +2,6 @@
 const common_vendor = require("../../../common/vendor.js");
 const store_checkin = require("../../../store/checkin.js");
 const store_user = require("../../../store/user.js");
-const store_checkinConfig = require("../../../store/checkin-config.js");
 if (!Math) {
   NavBar();
 }
@@ -24,17 +23,43 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
     });
     const checkinStore = store_checkin.useCheckinStore();
     store_user.useUserStore();
-    const configStore = store_checkinConfig.useCheckinConfigStore();
     const numberCode = common_vendor.ref(["", "", "", ""]);
     const inputRefs = common_vendor.ref([]);
     const isCodeValid = common_vendor.computed(() => numberCode.value.every((c) => c !== "" && !isNaN(Number(c))));
     const isCreatingCheckin = common_vendor.ref(false);
-    common_vendor.ref(null);
-    common_vendor.ref([]);
-    common_vendor.ref(null);
-    common_vendor.ref(null);
-    common_vendor.onLoad(() => {
-      if (configStore.config.teacherId === null || configStore.config.teacherId === void 0 || configStore.config.classIds.length === 0 || configStore.config.method === null) {
+    const receivedCourseId = common_vendor.ref(null);
+    const receivedClassIds = common_vendor.ref([]);
+    const receivedTeacherId = common_vendor.ref(null);
+    const receivedMethod = common_vendor.ref(null);
+    const receivedTime = common_vendor.ref(null);
+    common_vendor.onLoad((options) => {
+      common_vendor.index.__f__("log", "at pages/checkin/teacher/number-setup.vue:60", "【number-setup】接收到的URL参数:", options);
+      if (options.courseId && options.courseId !== "null") {
+        receivedCourseId.value = isNaN(Number(options.courseId)) ? options.courseId : Number(options.courseId);
+      } else {
+        receivedCourseId.value = null;
+      }
+      if (options.classIds) {
+        receivedClassIds.value = options.classIds.split(",").filter((id) => id !== "").map((id) => isNaN(Number(id)) ? id : Number(id));
+      } else {
+        receivedClassIds.value = [];
+      }
+      if (options.teacherId && options.teacherId !== "null") {
+        receivedTeacherId.value = isNaN(Number(options.teacherId)) ? options.teacherId : Number(options.teacherId);
+      } else {
+        receivedTeacherId.value = null;
+      }
+      if (options.method) {
+        receivedMethod.value = options.method;
+      } else {
+        receivedMethod.value = null;
+      }
+      if (options.time && options.time !== "null") {
+        receivedTime.value = parseInt(options.time, 10);
+      } else {
+        receivedTime.value = null;
+      }
+      if (receivedTeacherId.value === null || receivedTeacherId.value === void 0 || receivedClassIds.value.length === 0 || !receivedMethod.value) {
         common_vendor.index.showToast({ title: "参数缺失，请重新发起签到", icon: "none" });
         setTimeout(() => {
           common_vendor.index.reLaunch({ url: "/pages/checkin/teacher/index" });
@@ -90,9 +115,10 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
         return;
       }
       const code = numberCode.value.join("");
-      const courseId = configStore.config.courseId;
-      const classIds = configStore.config.classIds;
-      const teacherId = configStore.config.teacherId;
+      const courseId = receivedCourseId.value;
+      const classIds = receivedClassIds.value;
+      const teacherId = receivedTeacherId.value;
+      const time = receivedTime.value;
       if (teacherId === null || teacherId === void 0 || classIds.length === 0 || !isCodeValid.value) {
         common_vendor.index.showToast({ title: "签到信息缺失，请返回重新发起签到", icon: "none" });
         setTimeout(() => common_vendor.index.reLaunch({ url: "/pages/checkin/teacher/index" }), 1500);
@@ -106,15 +132,15 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
           code,
           teacherId: String(teacherId),
           courseId,
-          classIds
+          classIds,
+          time
         });
         common_vendor.index.hideLoading();
         common_vendor.index.showToast({ title: "签到任务发起成功", icon: "success" });
-        configStore.clearConfig();
         common_vendor.index.reLaunch({ url: "/pages/checkin/teacher/index" });
       } catch (error) {
         common_vendor.index.hideLoading();
-        common_vendor.index.__f__("error", "at pages/checkin/teacher/number-setup.vue:144", "发起签到失败:", error);
+        common_vendor.index.__f__("error", "at pages/checkin/teacher/number-setup.vue:173", "发起签到失败:", error);
       } finally {
         isCreatingCheckin.value = false;
       }

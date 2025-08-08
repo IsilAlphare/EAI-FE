@@ -23,9 +23,15 @@
             </view>
             <text class="arrow">></text>
           </view>
+          
+          <view class="countdown-display" v-if="checkinStore.remainingTime !== null">
+            <text class="countdown-label">剩余时间：</text>
+            <text class="countdown-value">{{ checkinStore.formattedRemainingTime }}</text>
+          </view>
+          
           <view class="checkin-status">
             <view class="status-item">
-              <text class="label" style="color: firebrick;">mock测试时切换账号 请去个人中心手动登出，不要重新编译</text>
+              <!-- <text class="label" style="color: firebrick;">mock测试时切换账号 请去个人中心手动登出，不要重新编译</text> -->
             </view>
             <view class="status-item">
               <text class="label">签到人数: {{ checkinStore.checkedInCount }}/{{ checkinStore.session.totalStudentCount }}</text>
@@ -50,7 +56,7 @@
               <button
                 v-for="(method, index) in checkinMethods"
                 :key="index"
-                :class="['method-button', { 'active': selectedMethodIndex === index }]"
+                :class="['method-button', { 'active': selectedMethodIndex === index, 'disabled': index === 0 }]"
                 @click="onMethodChange(index)"
               >
                 {{ method }}
@@ -121,7 +127,6 @@ import { useCheckinStore } from '@/store/checkin';
 import { useUserStore } from '@/store/user';
 import { getAllCoursesForTeacherApi, getClassesByCourseIdApi } from '@/api/course-class';
 import { onShow, onHide, onLoad } from '@dcloudio/uni-app';
-import { useCheckinConfigStore } from '../../../store/checkin-config';
 
 // NavBar 相关
 const navBarRef = ref<InstanceType<typeof NavBar> | null>(null);
@@ -134,9 +139,6 @@ onMounted(() => {
 // Store 实例
 const checkinStore = useCheckinStore();
 const userStore = useUserStore();
-const configStore = useCheckinConfigStore();
-
-
 
 // --- 顶部状态显示相关 ---
 const greetingText = computed(() => checkinStore.session.isActive ? '签到进行中...' : '准备开始上课啦～');
@@ -175,10 +177,6 @@ const endCheckinConfirm = () => {
         uni.showLoading({ title: '正在结束...' });
         checkinStore.endCheckin().finally(() => {
           uni.hideLoading();
-          if (timer.value) {
-            clearInterval(timer.value);
-            timer.value = null;
-          }
         });
       }
     }
@@ -238,7 +236,6 @@ const fetchCoursesAndClasses = async () => {
   try {
     const fetchedCourses = await getAllCoursesForTeacherApi(String(teacherPid));
     courses.value = fetchedCourses;
-	console.log('课程：',fetchedCourses);
   } catch (error) {
     console.error('获取教师课程失败:', error);
     uni.showToast({ title: '获取课程失败，请稍后重试', icon: 'none' });
@@ -299,10 +296,14 @@ const onDurationChange = (e: any) => {
 };
 
 const onMethodChange = (index: number) => {
+	if (index === 0) { // 检查是否点击了二维码签到按钮
+	    uni.showToast({ title: '二维码签到暂时无法使用', icon: 'none' });
+	    return;
+	  }
   selectedMethodIndex.value = index;
 };
 
-// 只负责导航，不提交签到
+// 【核心修改】只负责导航，不提交签到
 const navigateToSetup = () => {
   if (!isFormValid.value) {
     uni.showToast({ title: '请选择班级和签到方式', icon: 'none' });
@@ -314,21 +315,26 @@ const navigateToSetup = () => {
 
   const methodType = checkinMethods.value[selectedMethodIndex.value] === '数字签到' ? 'number' : 'qr';
   const courseId = selectedCourse.value ? selectedCourse.value.courseId : null;
-  const classIds = selectedClassIds.value;
+  const classIds = selectedClassIds.value.map(id => String(id));
   const teacherId = userStore.userInfo.pid;
+  
+  // 【新增】获取签到时长
+  const timeInMinutes = selectedDurationIndex.value === 0 ? null : parseInt(checkinDurations.value[selectedDurationIndex.value], 10);
 
-  // 【核心修改】将所有配置保存到 store
-  configStore.setConfig({
+  const params = {
       courseId: courseId,
-      classIds: classIds,
+      classIds: classIds.join(','),
       teacherId: teacherId,
-      method: methodType
-  });
+      method: methodType,
+      time: timeInMinutes
+  };
 
   const targetUrl = methodType === 'number'
-      ? `/pages/checkin/teacher/number-setup`
-      : `/pages/checkin/teacher/qr-active`;
-
+      ? `/pages/checkin/teacher/number-setup?courseId=${params.courseId}&classIds=${params.classIds}&teacherId=${params.teacherId}&time=${params.time}&method=${params.method}`
+      : `/pages/checkin/teacher/qr-active?courseId=${params.courseId}&classIds=${params.classIds}&teacherId=${params.teacherId}&time=${params.time}&method=${params.method}`; 
+  console.log('【前端】准备跳转的URL:', targetUrl);
+  console.log('【前端】传递的参数对象:', params);
+  
   uni.navigateTo({
     url: targetUrl,
     success: () => {
@@ -528,5 +534,28 @@ const onBack = () => uni.navigateBack();
 }
 .start-checkin-button[loading] {
   opacity: 0.7;
+}
+
+/* 倒计时样式 */
+.countdown-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  padding: 20rpx;
+  background-color: #eaf6ff;
+  border-radius: 16rpx;
+  margin-top: 30rpx;
+  border: 1rpx solid #7DB4D6;
+}
+.countdown-label {
+  font-size: 28rpx;
+  color: #555;
+}
+.countdown-value {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #e54d42;
+  font-family: 'Courier New', Courier, monospace;
 }
 </style>

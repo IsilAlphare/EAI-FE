@@ -169,3 +169,26 @@
 .start-checkin-button[loading].data-v-1908beae {
   opacity: 0.7;
 }
+
+/* 倒计时样式 */
+.countdown-display.data-v-1908beae {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  padding: 20rpx;
+  background-color: #eaf6ff;
+  border-radius: 16rpx;
+  margin-top: 30rpx;
+  border: 1rpx solid #7DB4D6;
+}
+.countdown-label.data-v-1908beae {
+  font-size: 28rpx;
+  color: #555;
+}
+.countdown-value.data-v-1908beae {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #e54d42;
+  font-family: 'Courier New', Courier, monospace;
+}

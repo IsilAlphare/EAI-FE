@@ -34,7 +34,6 @@ import NavBar from '@/pages/components/NavBar/NavBar.vue'
 import { useCheckinStore } from '@/store/checkin'
 import { useUserStore } from '@/store/user'
 import { onLoad } from '@dcloudio/uni-app'
-import { useCheckinConfigStore } from '@/store/checkin-config';
 
 const navBarRef = ref(null)
 const navHeight = ref(88)
@@ -45,7 +44,6 @@ onMounted(() => {
 
 const checkinStore = useCheckinStore()
 const userStore = useUserStore()
-const configStore = useCheckinConfigStore();
 
 const numberCode = ref<string[]>(['', '', '', ''])
 const inputRefs = ref<any[]>([])
@@ -56,10 +54,41 @@ const receivedCourseId = ref<string | number | null>(null);
 const receivedClassIds = ref<Array<string | number>>([]);
 const receivedTeacherId = ref<string | number | null>(null);
 const receivedMethod = ref<'qr' | 'number' | null>(null);
+const receivedTime = ref<number | null>(null);
 
-onLoad(() => {
-  // 增加一个检查，如果关键参数缺失，则返回
-  if (configStore.config.teacherId === null || configStore.config.teacherId === undefined || configStore.config.classIds.length === 0 || configStore.config.method === null) {
+onLoad((options: any) => {
+  console.log('【number-setup】接收到的URL参数:', options);
+  if (options.courseId && options.courseId !== 'null') {
+    receivedCourseId.value = isNaN(Number(options.courseId)) ? options.courseId : Number(options.courseId);
+  } else {
+    receivedCourseId.value = null;
+  }
+  
+  if (options.classIds) {
+    receivedClassIds.value = options.classIds.split(',').filter(id => id !== '').map((id: string) => isNaN(Number(id)) ? id : Number(id));
+  } else {
+    receivedClassIds.value = [];
+  }
+  
+  if (options.teacherId && options.teacherId !== 'null') {
+    receivedTeacherId.value = isNaN(Number(options.teacherId)) ? options.teacherId : Number(options.teacherId);
+  } else {
+    receivedTeacherId.value = null;
+  }
+  
+  if (options.method) {
+    receivedMethod.value = options.method;
+  } else {
+    receivedMethod.value = null;
+  }
+  
+  if (options.time && options.time !== 'null') {
+    receivedTime.value = parseInt(options.time, 10);
+  } else {
+    receivedTime.value = null;
+  }
+  
+  if (receivedTeacherId.value === null || receivedTeacherId.value === undefined || receivedClassIds.value.length === 0 || !receivedMethod.value) {
     uni.showToast({ title: '参数缺失，请重新发起签到', icon: 'none' });
     setTimeout(() => {
       uni.reLaunch({ url: '/pages/checkin/teacher/index' });
@@ -111,16 +140,16 @@ const startNumberCheckin = async () => {
   }
   const code = numberCode.value.join('');
 
-  // 从 store 中获取所有参数
-	const courseId = configStore.config.courseId;
-	const classIds = configStore.config.classIds;
-	const teacherId = configStore.config.teacherId;
+  const courseId = receivedCourseId.value;
+  const classIds = receivedClassIds.value;
+  const teacherId = receivedTeacherId.value;
+  const time = receivedTime.value;
 
-	if (teacherId === null || teacherId === undefined || classIds.length === 0 || !isCodeValid.value) {
-	   uni.showToast({ title: '签到信息缺失，请返回重新发起签到', icon: 'none' });
-	   setTimeout(() => uni.reLaunch({ url: '/pages/checkin/teacher/index' }), 1500);
-	   return;
-	}
+  if (teacherId === null || teacherId === undefined || classIds.length === 0 || !isCodeValid.value) {
+     uni.showToast({ title: '签到信息缺失，请返回重新发起签到', icon: 'none' });
+     setTimeout(() => uni.reLaunch({ url: '/pages/checkin/teacher/index' }), 1500);
+     return;
+  }
 
   isCreatingCheckin.value = true;
   uni.showLoading({ title: '正在创建...' });
@@ -132,12 +161,12 @@ const startNumberCheckin = async () => {
       teacherId: String(teacherId),
       courseId: courseId,
       classIds: classIds,
+      time: time,
     });
     
     uni.hideLoading();
     uni.showToast({ title: '签到任务发起成功', icon: 'success' });
-	
-    configStore.clearConfig();
+    
     uni.reLaunch({ url: '/pages/checkin/teacher/index' });
   } catch (error) {
     uni.hideLoading();
@@ -149,6 +178,7 @@ const startNumberCheckin = async () => {
 </script>
 
 <style scoped>
+/* ... (CSS 样式部分保持不变) ... */
 .teacher-container { min-height: 100vh; background-color: #f5f5f7; }
 .content-wrapper { padding: 20rpx 30rpx; box-sizing: border-box; }
 .teacher-card { width: 100%; background-color: #fff; border-radius: 20rpx; box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08); padding: 40rpx; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; border-top: 8rpx solid #7DB4D6; }

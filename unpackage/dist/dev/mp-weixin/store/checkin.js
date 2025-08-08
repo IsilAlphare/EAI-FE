@@ -12,17 +12,51 @@ const useCheckinStore = common_vendor.defineStore("checkin", () => {
     method: null,
     code: null,
     totalStudentCount: 0,
-    checkedInStudents: []
+    checkedInStudents: [],
+    endTime: null
   });
   const getInitialStudentState = () => false;
   const session = common_vendor.ref(getInitialState());
   const studentHasCheckedIn = common_vendor.ref(getInitialStudentState());
+  const remainingTime = common_vendor.ref(null);
   const userStore = store_user.useUserStore();
   const checkedInCount = common_vendor.computed(() => session.value.checkedInStudents.length);
+  const formattedRemainingTime = common_vendor.computed(() => {
+    if (remainingTime.value === null || remainingTime.value <= 0) {
+      return "签到已结束";
+    }
+    const minutes = Math.floor(remainingTime.value / 60);
+    const seconds = remainingTime.value % 60;
+    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  });
+  let countdownInterval = null;
+  const startCountdown = () => {
+    stopCountdown();
+    if (session.value.endTime) {
+      const endTime = new Date(session.value.endTime).getTime();
+      countdownInterval = setInterval(() => {
+        const now = Date.now();
+        const diff = Math.max(0, Math.floor((endTime - now) / 1e3));
+        remainingTime.value = diff;
+        if (diff <= 0) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+          clearSession();
+        }
+      }, 1e3);
+    } else {
+      remainingTime.value = null;
+    }
+  };
+  const stopCountdown = () => {
+    if (countdownInterval !== null) {
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+    }
+  };
   const fetchCheckinStatus = async () => {
     var _a;
     if (!session.value.isActive || !session.value.signTaskId) {
-      common_vendor.index.__f__("warn", "at store/checkin.ts:55", "【教师端】无活跃签到任务ID，跳过获取签到状态。");
       return;
     }
     try {
@@ -34,12 +68,16 @@ const useCheckinStore = common_vendor.defineStore("checkin", () => {
       session.value.method = res.signType ? res.signType.toLowerCase() : "number";
       session.value.totalStudentCount = res.totalNumber || 0;
       session.value.checkedInStudents = res.signRecords.filter((record) => record.signStatus.toUpperCase() === "SIGNED").map((record) => ({ studentId: record.officialNumber, studentName: record.studentName }));
+      session.value.endTime = res.endTime;
+      if (session.value.endTime) {
+        startCountdown();
+      } else {
+        stopCountdown();
+      }
       if (!session.value.isActive) {
-        common_vendor.index.__f__("log", "at store/checkin.ts:73", "【教师端】签到已结束或非活跃，重置前端状态。");
         clearSession();
       }
     } catch (error) {
-      common_vendor.index.__f__("error", "at store/checkin.ts:77", "【教师端】获取签到状态 API 失败:", error);
       if ((error == null ? void 0 : error.statusCode) === 404 || ((_a = error == null ? void 0 : error.message) == null ? void 0 : _a.includes("not found"))) {
         common_vendor.index.showToast({ title: "当前签到任务已不存在", icon: "none" });
         clearSession();
@@ -59,27 +97,23 @@ const useCheckinStore = common_vendor.defineStore("checkin", () => {
       teacherId: String(currentTeacherId),
       classIds: payload.classIds.map((id) => String(id)),
       signType,
-      signCode: payload.code || void 0
+      signCode: payload.method === "qr" ? "0000" : payload.code || void 0,
+      time: payload.time
     };
     if (payload.courseId !== null) {
       requestData.courseId = String(payload.courseId);
     }
-    common_vendor.index.__f__("log", "at store/checkin.ts:115", "【前端】准备发送创建签到请求:", requestData);
     try {
       const res = await api_checkin.createCheckinApi(requestData);
-      common_vendor.index.__f__("log", "at store/checkin.ts:119", "【后端API返回的原始数据】", res);
       if (!res || res.length === 0) {
-        common_vendor.index.__f__("error", "at store/checkin.ts:122", "【后端响应异常】返回数据为空。");
         common_vendor.index.showToast({ title: "创建失败：未获取到签到任务数据", icon: "none" });
         return Promise.reject(new Error("Invalid backend response: empty data"));
       }
       const firstTask = res[0];
       if (!firstTask || !firstTask.id) {
-        common_vendor.index.__f__("error", "at store/checkin.ts:130", "【后端响应异常】第一个签到任务对象缺少关键字段。");
         common_vendor.index.showToast({ title: "创建失败：任务数据不完整", icon: "none" });
         return Promise.reject(new Error("Invalid backend response: task data incomplete"));
       }
-      common_vendor.index.__f__("log", "at store/checkin.ts:135", "【创建接口】返回的签到总人数:", firstTask.totalNumber);
       const isActiveStatus = ["NOT_START", "PROCESSING"];
       session.value.isActive = isActiveStatus.includes(firstTask.status.toUpperCase());
       session.value.method = payload.method;
@@ -90,11 +124,14 @@ const useCheckinStore = common_vendor.defineStore("checkin", () => {
       session.value.code = firstTask.signCode;
       session.value.totalStudentCount = firstTask.totalNumber || 0;
       session.value.checkedInStudents = [];
+      session.value.endTime = firstTask.endTime;
+      if (session.value.endTime) {
+        startCountdown();
+      }
       saveSessionToStorage();
       common_vendor.index.showToast({ title: "签到任务创建成功", icon: "success" });
       return Promise.resolve();
     } catch (error) {
-      common_vendor.index.__f__("error", "at store/checkin.ts:155", "发起签到失败:", error);
       common_vendor.index.showToast({ title: "创建签到失败，请检查输入或网络", icon: "none" });
       return Promise.reject(error);
     }
@@ -109,59 +146,101 @@ const useCheckinStore = common_vendor.defineStore("checkin", () => {
         signTaskId: session.value.signTaskId,
         teacherId: session.value.teacherId
       });
-      common_vendor.index.__f__("log", "at store/checkin.ts:174", "【教师端】结束签到成功。");
       common_vendor.index.showToast({ title: "签到已结束", icon: "success" });
     } catch (error) {
-      common_vendor.index.__f__("error", "at store/checkin.ts:177", "【教师端】调用结束签到API失败:", error);
       common_vendor.index.showToast({ title: "结束签到失败，请稍后重试", icon: "none" });
     } finally {
       clearSession();
     }
   };
-  const studentFetchActiveSession = async () => {
-    common_vendor.index.__f__("log", "at store/checkin.ts:188", "【学生端】1. 开始执行 studentFetchActiveSession");
-    const studentOfficialNumber = userStore.userInfo.officialNumber;
-    if (!studentOfficialNumber) {
-      common_vendor.index.__f__("warn", "at store/checkin.ts:192", "【学生端】未获取到学生学号，无法查询活跃签到。");
+  const teacherFetchActiveSession = async () => {
+    const hasLoaded = loadSessionFromStorage();
+    if (hasLoaded && session.value.isActive) {
+      if (session.value.endTime) {
+        startCountdown();
+      }
+      return;
+    }
+    const teacherId = userStore.userInfo.pid;
+    if (!teacherId) {
       clearSession();
       return;
     }
     try {
-      const studentClasses = await api_checkin.getClassByStudentApi(studentOfficialNumber);
-      common_vendor.index.__f__("log", "at store/checkin.ts:199", "【学生端】获取学生班级信息成功:", studentClasses);
-      if (!studentClasses || studentClasses.length === 0) {
-        common_vendor.index.__f__("warn", "at store/checkin.ts:202", "【学生端】未获取到学生所在班级，无法查询活跃签到。");
+      const tasks = await api_checkin.getAllTeacherCheckinTasksApi(teacherId);
+      if (!tasks || tasks.length === 0) {
         clearSession();
         return;
       }
-      const studentClassId = studentClasses[0].classId;
+      const isActiveStatus = ["NOT_START", "PROCESSING"];
+      const activeTask = tasks.find((t) => isActiveStatus.includes(t.status.toUpperCase()));
+      if (activeTask) {
+        session.value.isActive = true;
+        session.value.signTaskId = activeTask.id;
+        session.value.teacherId = String(activeTask.teacherId);
+        session.value.courseId = activeTask.courseId;
+        session.value.classIds = activeTask.classIds ? activeTask.classIds.split(",").map((id) => isNaN(Number(id)) ? id : Number(id)) : [];
+        session.value.method = activeTask.signType.toLowerCase();
+        session.value.code = activeTask.signCode;
+        session.value.totalStudentCount = activeTask.totalNumber || 0;
+        session.value.endTime = activeTask.endTime;
+        if (session.value.endTime) {
+          startCountdown();
+        }
+        fetchCheckinStatus();
+        saveSessionToStorage();
+      } else {
+        clearSession();
+      }
+    } catch (error) {
+      clearSession();
+      common_vendor.index.showToast({ title: "查询活跃签到失败，请稍后重试", icon: "none" });
+    }
+  };
+  const studentFetchActiveSession = async () => {
+    const studentOfficialNumber = userStore.userInfo.officialNumber;
+    if (!studentOfficialNumber) {
+      clearSession();
+      return;
+    }
+    try {
       const records = await api_checkin.getActiveCheckinApi({ officialNumber: studentOfficialNumber });
-      common_vendor.index.__f__("log", "at store/checkin.ts:210", "【学生端】API 调用成功，收到的签到记录:", records);
-      if (!records || records.length === 0) {
-        common_vendor.index.__f__("log", "at store/checkin.ts:213", "【学生端】没有找到活跃签到任务，清理会话。");
+      const latestRecord = records[records.length - 1];
+      if (!latestRecord || latestRecord.signStatus.toUpperCase() !== "NOT_SIGNED") {
         clearSession();
         return;
       }
-      const latestRecord = records[records.length - 1];
       const signTaskId = latestRecord.signTaskId;
+      const studentClasses = await api_checkin.getClassByStudentApi(studentOfficialNumber);
+      const studentClass = studentClasses.find((cls) => String(cls.classId) === String(latestRecord.classId));
+      if (!studentClass) {
+        clearSession();
+        return;
+      }
+      const studentClassId = studentClass.classId;
       const tasks = await api_checkin.getClassCheckinDetailsApi(studentClassId);
-      common_vendor.index.__f__("log", "at store/checkin.ts:223", "【学生端】获取班级签到任务详情成功，响应:", tasks);
       const activeTask = tasks.find((t) => String(t.id) === String(signTaskId) && t.status.toUpperCase() === "PROCESSING");
       if (!activeTask) {
-        common_vendor.index.__f__("log", "at store/checkin.ts:227", "【学生端】未找到匹配的活跃签到任务，清理会话。");
         clearSession();
         return;
       }
       const isActiveStatus = ["NOT_START", "PROCESSING"];
       session.value.isActive = isActiveStatus.includes(activeTask.status.toUpperCase());
-      session.value.signTaskId = signTaskId;
-      session.value.method = activeTask.signType.toLowerCase();
-      session.value.code = activeTask.signCode;
+      if (session.value.isActive) {
+        session.value.signTaskId = signTaskId;
+        const isNumberCheckin = activeTask.signType && activeTask.signType.toUpperCase() === "NUMBER";
+        session.value.method = isNumberCheckin ? "number" : "qr";
+        session.value.code = activeTask.signCode;
+        session.value.endTime = activeTask.endTime;
+        if (session.value.endTime) {
+          startCountdown();
+        }
+      } else {
+        clearSession();
+      }
       studentHasCheckedIn.value = latestRecord.signStatus.toUpperCase() === "SIGNED";
-      common_vendor.index.__f__("log", "at store/checkin.ts:242", "【学生端】签到状态更新成功，isActive:", session.value.isActive, "method:", session.value.method);
       return Promise.resolve(activeTask);
     } catch (error) {
-      common_vendor.index.__f__("error", "at store/checkin.ts:245", "【学生端】X. API 调用失败，进入 catch 块", error);
       clearSession();
       common_vendor.index.showToast({ title: "获取活跃签到失败", icon: "none" });
       return Promise.reject(error);
@@ -184,13 +263,11 @@ const useCheckinStore = common_vendor.defineStore("checkin", () => {
         signCode: code,
         type: session.value.method === "number" ? "NUMBER" : "QR"
       };
-      common_vendor.index.__f__("log", "at store/checkin.ts:273", "【学生端】准备提交签到:", payload);
       await api_checkin.submitCheckinApi(payload);
       common_vendor.index.showToast({ title: "签到成功！", icon: "success" });
       setStudentCheckedIn(true);
       return Promise.resolve();
     } catch (error) {
-      common_vendor.index.__f__("error", "at store/checkin.ts:279", "【学生端】提交签到失败:", error);
       common_vendor.index.showToast({ title: "签到失败，请检查签到码或网络", icon: "none" });
       return Promise.reject(error);
     }
@@ -201,8 +278,8 @@ const useCheckinStore = common_vendor.defineStore("checkin", () => {
   const clearSession = () => {
     session.value = getInitialState();
     studentHasCheckedIn.value = false;
+    stopCountdown();
     common_vendor.index.removeStorageSync("activeCheckinSession");
-    common_vendor.index.__f__("log", "at store/checkin.ts:293", "【checkinStore】会话状态已清理！");
   };
   const loadSessionFromStorage = () => {
     try {
@@ -210,19 +287,15 @@ const useCheckinStore = common_vendor.defineStore("checkin", () => {
       if (storedSession) {
         const parsedSession = JSON.parse(storedSession);
         if (parsedSession.isActive && parsedSession.signTaskId && parsedSession.teacherId) {
-          session.value = parsedSession;
-          common_vendor.index.__f__("log", "at store/checkin.ts:303", "【checkinStore】从本地存储恢复会话:", session.value);
-          if (userStore.userInfo.id && parsedSession.teacherId === String(userStore.userInfo.id)) {
-            fetchCheckinStatus();
+          if (userStore.userInfo.pid && parsedSession.teacherId === String(userStore.userInfo.pid)) {
+            session.value = parsedSession;
+            return true;
           } else {
-            clearSession();
-            common_vendor.index.__f__("warn", "at store/checkin.ts:308", "【checkinStore】恢复的会话不属于当前登录用户或用户未登录，已清除。");
+            common_vendor.index.removeStorageSync("activeCheckinSession");
           }
-          return true;
         }
       }
     } catch (e) {
-      common_vendor.index.__f__("error", "at store/checkin.ts:314", "【checkinStore】加载本地存储会话失败:", e);
       common_vendor.index.removeStorageSync("activeCheckinSession");
     }
     return false;
@@ -230,28 +303,38 @@ const useCheckinStore = common_vendor.defineStore("checkin", () => {
   const saveSessionToStorage = () => {
     if (session.value.isActive && session.value.signTaskId && session.value.teacherId) {
       common_vendor.index.setStorageSync("activeCheckinSession", JSON.stringify(session.value));
-      common_vendor.index.__f__("log", "at store/checkin.ts:323", "【checkinStore】会话状态已保存到本地。");
     } else {
       common_vendor.index.removeStorageSync("activeCheckinSession");
     }
   };
+  const resetStudentStatus = () => {
+    studentHasCheckedIn.value = getInitialStudentState();
+  };
   const $reset = () => {
     clearSession();
-    common_vendor.index.__f__("log", "at store/checkin.ts:331", "【checkinStore】状态已手动重置！");
   };
+  common_vendor.onUnmounted(() => {
+    stopCountdown();
+  });
   return {
     session,
     studentHasCheckedIn,
     checkedInCount,
+    formattedRemainingTime,
+    remainingTime,
+    startCountdown,
+    stopCountdown,
     createCheckin,
     fetchCheckinStatus,
     endCheckin,
     studentFetchActiveSession,
     studentSubmitCheckin,
+    teacherFetchActiveSession,
     setStudentCheckedIn,
     clearSession,
     loadSessionFromStorage,
     saveSessionToStorage,
+    resetStudentStatus,
     $reset
   };
 });

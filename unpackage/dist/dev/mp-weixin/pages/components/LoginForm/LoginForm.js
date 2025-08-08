@@ -58,7 +58,7 @@ const _sfc_main = {
         });
         startCountdown();
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/components/LoginForm/LoginForm.vue:156", "发送验证码失败:", error);
+        common_vendor.index.__f__("error", "at pages/components/LoginForm/LoginForm.vue:157", "发送验证码失败:", error);
         phoneError.value = error.message || "发送失败，请重试";
       } finally {
         sendingCode.value = false;
@@ -78,10 +78,10 @@ const _sfc_main = {
             smsCode: loginForm.value.smsCode
           }
         });
-        common_vendor.index.__f__("log", "at pages/components/LoginForm/LoginForm.vue:183", "登录成功，获取到的数据:", resultData);
+        common_vendor.index.__f__("log", "at pages/components/LoginForm/LoginForm.vue:184", "登录成功");
         emit("loginSuccess", resultData);
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/components/LoginForm/LoginForm.vue:189", "登录失败:", error);
+        common_vendor.index.__f__("error", "at pages/components/LoginForm/LoginForm.vue:190", "登录失败:", error);
         codeError.value = error.message || "登录失败，请重试";
       } finally {
         isLogging.value = false;
@@ -95,11 +95,6 @@ const _sfc_main = {
           clearInterval(timer);
         }
       }, 1e3);
-    };
-    const handleDev = () => {
-      common_vendor.index.navigateTo({
-        url: "/pages/index/index"
-      });
     };
     __expose({
       resetForm: () => {
@@ -128,8 +123,7 @@ const _sfc_main = {
       } : {}, {
         l: common_vendor.t(isLogging.value ? "登录中..." : "登录"),
         m: common_vendor.o(handleSmsLogin),
-        n: !canLogin.value || isLogging.value,
-        o: common_vendor.o(handleDev)
+        n: !canLogin.value || isLogging.value
       });
     };
   }

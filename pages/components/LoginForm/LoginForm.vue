@@ -59,17 +59,18 @@
 
       <!-- 首次登录提示 -->
       <view class="notice">
-        <text class="notice-text">首次登录将自动创建账号</text>
-        <!-- <text class="notice-text">登录即表示同意用户协议与隐私政策</text> -->
+		<text class="notice-text">请使用SEECODER门户中关联的手机号登录</text>
+        <text class="notice-text">若无账号将自动创建账号</text>
+		<text class="notice-text">请尽快前往网页端p-nju.seec.seecoder.cn/portal注册</text>
       </view>
 
       <!-- 开发测试区域 -->
       <!-- <view v-if="isDev" class="dev-area"> -->
 	  <view class="dev-area">
-        <text class="dev-title" @click="handleDev">🧪 开发测试</text>
+        <!-- <text class="dev-title" @click="handleDev">🧪 开发测试</text> -->
 		<text class="dev-tip">学生测试账号：18912345678</text>
 		<text class="dev-tip">教师测试账号：18987654321</text>
-        <text class="dev-tip">测试验证码：123456</text>
+        <!-- <text class="dev-tip">测试验证码：123456</text> -->
       </view>
     </view>
   </view>
@@ -180,7 +181,7 @@ const handleSmsLogin = async () => {
     
     // 这里的 resultData 就是Apifox中定义的 data 字段内容
     // { token, userInfo, loginType }
-    console.log('登录成功，获取到的数据:', resultData);
+    console.log('登录成功');
     
     // 触发父组件的事件，将整个 resultData 传递过去
     emit('loginSuccess', resultData);
@@ -401,7 +402,7 @@ defineExpose({
 .notice-text {
   display: block;
   font-size: 24rpx;
-  color: #999;
+  color: red;
   line-height: 1.6;
   margin-bottom: 8rpx;
 }

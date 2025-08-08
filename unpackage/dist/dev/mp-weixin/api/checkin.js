@@ -47,9 +47,17 @@ const submitCheckinApi = (data) => {
     data
   });
 };
+const getAllTeacherCheckinTasksApi = (teacherId) => {
+  return utils_request.request({
+    url: `/sign/all`,
+    method: "GET",
+    params: { teacherId }
+  });
+};
 exports.createCheckinApi = createCheckinApi;
 exports.endCheckinApi = endCheckinApi;
 exports.getActiveCheckinApi = getActiveCheckinApi;
+exports.getAllTeacherCheckinTasksApi = getAllTeacherCheckinTasksApi;
 exports.getCheckinStatusApi = getCheckinStatusApi;
 exports.getClassByStudentApi = getClassByStudentApi;
 exports.getClassCheckinDetailsApi = getClassCheckinDetailsApi;
