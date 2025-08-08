@@ -1,5 +1,11 @@
 
-/* 磨砂弥散背景样式保持不变... */
+/* 定义主题色变量，方便维护 */
+.data-v-93d46b61:root {
+  --theme-blue-light: #7DB4D6; /* 浅蓝色 */
+  --theme-blue-dark: #2E5F8A; /* 深蓝色 */
+  --theme-cyan-light: #A0D9E7; /* 浅青蓝色 */
+  --theme-white-translucent: rgba(255, 255, 255, 0.1); /* 极浅透明白 */
+}
 .welcome-container.data-v-93d46b61 {
   min-height: 100vh;
   position: relative;
@@ -14,27 +20,139 @@
   right: 0;
   bottom: 0;
   z-index: 1;
+  /* 基础磨砂效果，更明亮、更通透 */
+  backdrop-filter: blur(25rpx) saturate(200%) brightness(150%); /* 进一步降低模糊，增加饱和度和亮度 */
+  -webkit-backdrop-filter: blur(25rpx) saturate(200%) brightness(150%);
+  background-color: rgba(255, 255, 255, 0.08); /* 提升白色背景透明度，增加明亮度 */
 }
 
-/* 背景样式保持之前的代码... */
+/* 主背景渐变 - 模拟远景山峦或广阔水面，边缘更清晰 */
 .main-gradient.data-v-93d46b61 {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: radial-gradient(ellipse at top left, 
-    rgba(240, 173, 78, 0.15) 0%,
-    rgba(125, 180, 214, 0.12) 25%,
-    rgba(92, 184, 92, 0.1) 50%,
-    rgba(46, 95, 138, 0.15) 75%,
-    rgba(248, 251, 255, 0.95) 100%
-  );
+  background: 
+    radial-gradient(
+      ellipse 200% 80% at 50% 10%, /* 更扁平的椭圆，中心偏上，暗示山顶或天空 */
+      rgba(160, 217, 231, 0.45) 0%, /* 浅青蓝色，透明度提升 */
+      rgba(255, 255, 255, 0.35) 40%, /* 浅白色，透明度提升 */
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(160, 217, 231, 0.2) 0%, /* 浅青蓝色，模拟天空或远处水面 */
+      rgba(255, 255, 255, 0.1) 50%, /* 浅白色 */
+      transparent 100%
+    );
+  opacity: 1;
+  filter: blur(80rpx); /* 降低模糊度，让形态更明显 */
+  transform: scale(1.8); /* 适当缩小，让色块更集中 */
+  pointer-events: none;
+  animation: gradient-flow-93d46b61 60s infinite alternate ease-in-out; /* 动画更慢，更舒缓 */
+}
+@keyframes gradient-flow-93d46b61 {
+0% { transform: scale(1.8) translate(0%, 0%);
+}
+25% { transform: scale(1.85) translate(-3%, 3%);
+}
+50% { transform: scale(1.8) translate(0%, 0%);
+}
+75% { transform: scale(1.85) translate(3%, -3%);
+}
+100% { transform: scale(1.8) translate(0%, 0%);
+}
 }
 
-/* 省略弥散光斑和其他背景样式代码... */
+/* 弥散光斑层 - 模拟近处水流波纹或山丘，增加层次和流动感 */
+.diffuse-layer.data-v-93d46b61 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  filter: blur(40rpx); /* 大幅降低模糊度，边缘更清晰 */
+  opacity: 0.7; /* 整体透明度提升，让色块更明显 */
+  pointer-events: none;
+}
+.diffuse-blob.data-v-93d46b61 {
+  position: absolute;
+  border-radius: 50%; /* 保持圆形，但尺寸扁平化来模拟波浪上的光斑 */
+  animation: blob-river-flow-93d46b61 45s infinite linear; /* 新动画，模拟河流的持续流动 */
+  will-change: transform;
+}
 
-/* 主内容布局调整 */
+/* 光斑颜色和大小调整，颜色凸显，模拟山川水流形态 */
+.blob-cyan-wave-1.data-v-93d46b61 {
+  background: rgba(160, 217, 231, 0.5); /* 浅青蓝色，透明度提升 */
+  width: 900rpx; 
+  height: 400rpx; /* 扁平化，模拟水面波纹或山丘底部 */
+  top: 15%;
+  left: -25%; 
+  animation-delay: 0s;
+}
+.blob-white-wave-1.data-v-93d46b61 {
+  background: rgba(255, 255, 255, 0.4); /* 浅白色，透明度提升 */
+  width: 1000rpx;
+  height: 450rpx;
+  top: 35%;
+  left: 10%;
+  animation-delay: 10s;
+}
+.blob-cyan-wave-2.data-v-93d46b61 {
+  background: rgba(160, 217, 231, 0.48); /* 浅青蓝色，透明度提升 */
+  width: 850rpx;
+  height: 380rpx;
+  top: 55%;
+  left: -15%;
+  animation-delay: 20s;
+}
+.blob-white-wave-2.data-v-93d46b61 {
+  background: rgba(255, 255, 255, 0.38); /* 浅白色，透明度提升 */
+  width: 950rpx;
+  height: 420rpx;
+  top: 70%;
+  left: 20%;
+  animation-delay: 30s;
+}
+.blob-cyan-wave-3.data-v-93d46b61 {
+  background: rgba(160, 217, 231, 0.4); /* 浅青蓝色，透明度提升 */
+  width: 700rpx;
+  height: 300rpx;
+  top: 85%;
+  left: -5%;
+  animation-delay: 40s;
+}
+@keyframes blob-river-flow-93d46b61 {
+0% { transform: translate(0, 0) scaleX(1) scaleY(1);
+}
+25% { transform: translate(100rpx, -30rpx) scaleX(1.03) scaleY(0.97);
+} /* 更明显的横向和垂直位移 */
+50% { transform: translate(200rpx, 0) scaleX(1) scaleY(1);
+}
+75% { transform: translate(300rpx, 30rpx) scaleX(1.03) scaleY(0.97);
+}
+100% { transform: translate(400rpx, 0) scaleX(1) scaleY(1);
+} /* 整体向右移动更多，模拟水流 */
+}
+
+/* 噪点纹理层已移除，保持干净 */
+
+/* 毛玻璃覆盖层 - 更轻柔，主要由 backdrop-filter 贡献效果 */
+.glass-overlay.data-v-93d46b61 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(255, 255, 255, 0.03); /* 略微增加透明度 */
+  backdrop-filter: blur(18rpx) saturate(120%) brightness(115%); /* 略微增加模糊，保持通透和明亮 */
+  -webkit-backdrop-filter: blur(18rpx) saturate(120%) brightness(115%);
+  pointer-events: none;
+}
+
+/* 主内容布局调整 - 保持不变 */
 .welcome-content.data-v-93d46b61 {
   flex: 1;
   display: flex;
@@ -64,27 +182,27 @@
   height: 160rpx;
   border-radius: 20rpx;
   box-shadow: 
-    0 8rpx 32rpx rgba(125, 180, 214, 0.15),
-    0 2rpx 8rpx rgba(46, 95, 138, 0.1);
-  -webkit-backdrop-filter: blur(10rpx) saturate(120%);
-          backdrop-filter: blur(10rpx) saturate(120%);
-  border: 1rpx solid rgba(255, 255, 255, 0.4);
+    0 8rpx 32rpx rgba(160, 217, 231, 0.2), /* 阴影颜色调整 */
+    0 2rpx 8rpx rgba(46, 95, 138, 0.1); 
+  -webkit-backdrop-filter: blur(15rpx) saturate(130%); 
+          backdrop-filter: blur(15rpx) saturate(130%); /* 配合背景调整 */
+  border: 1rpx solid rgba(255, 255, 255, 0.5); /* 边框更透明 */
 }
 .logo-placeholder.data-v-93d46b61 {
   width: 200rpx;
   height: 160rpx;
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.2); /* 更透明 */
   border-radius: 20rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1rpx solid rgba(255, 255, 255, 0.4);
+  border: 1rpx solid rgba(255, 255, 255, 0.5); /* 边框更透明 */
   margin: 0 auto;
-  -webkit-backdrop-filter: blur(20rpx) saturate(150%);
-          backdrop-filter: blur(20rpx) saturate(150%);
+  -webkit-backdrop-filter: blur(25rpx) saturate(150%);
+          backdrop-filter: blur(25rpx) saturate(150%); /* 配合背景调整 */
   box-shadow: 
-    0 8rpx 32rpx rgba(125, 180, 214, 0.15),
-    inset 0 1rpx 2rpx rgba(255, 255, 255, 0.3);
+    0 8rpx 32rpx rgba(160, 217, 231, 0.2),
+    inset 0 1rpx 2rpx rgba(255, 255, 255, 0.4);
 }
 .placeholder-text.data-v-93d46b61 {
   font-size: 20rpx;
@@ -92,8 +210,6 @@
   font-weight: 500;
   letter-spacing: 2rpx;
 }
-
-/* 品牌文字样式... */
 .brand-text.data-v-93d46b61 {
   margin-bottom: 0;
 }
@@ -113,10 +229,10 @@
   font-size: 32rpx;
   font-weight: 700;
   letter-spacing: 1rpx;
-  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.1);
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.08); /* 阴影更淡 */
 }
 
-/* SEECODER字母配色 */
+/* SEECODER字母配色 - 保持不变 */
 .letter-s.data-v-93d46b61 { color: #F0AD4E;
 }
 .letter-e1.data-v-93d46b61 { color: #7DB4D6;
@@ -133,20 +249,8 @@
 }
 .letter-r.data-v-93d46b61 { color: #2E5F8A;
 }
-.collaboration-symbol.data-v-93d46b61 {
-  font-size: 24rpx;
-  color: #999;
-  font-weight: 300;
-  margin: 0 8rpx;
-}
-.brand-nju.data-v-93d46b61 {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: #333;
-  letter-spacing: 1rpx;
-}
 
-/* 描述区域 */
+/* 描述区域 - 保持不变 */
 .description-section.data-v-93d46b61 {
   text-align: center;
   margin-bottom: 60rpx;
@@ -167,21 +271,21 @@
   letter-spacing: 0.5rpx;
 }
 
-/* 已登录状态 */
+/* 已登录状态 - 保持不变 */
 .logged-in-section.data-v-93d46b61 {
   margin-bottom: 40rpx;
 }
 .user-info.data-v-93d46b61 {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.12); /* 更透明 */
   border-radius: 24rpx;
   padding: 40rpx 30rpx;
-  -webkit-backdrop-filter: blur(40rpx) saturate(180%);
-          backdrop-filter: blur(40rpx) saturate(180%);
+  -webkit-backdrop-filter: blur(50rpx) saturate(200%) brightness(140%);
+          backdrop-filter: blur(50rpx) saturate(200%) brightness(140%); /* 配合背景调整 */
   box-shadow: 
-    0 8rpx 32rpx rgba(125, 180, 214, 0.15),
+    0 8rpx 32rpx rgba(160, 217, 231, 0.15),
     0 2rpx 8rpx rgba(46, 95, 138, 0.08),
     inset 0 1rpx 2rpx rgba(255, 255, 255, 0.4);
-  border: 1rpx solid rgba(255, 255, 255, 0.3);
+  border: 1rpx solid rgba(255, 255, 255, 0.4); /* 边框更透明 */
   text-align: center;
 }
 .avatar.data-v-93d46b61 {
@@ -192,7 +296,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(125, 180, 214, 0.1);
+  background: rgba(160, 217, 231, 0.15); /* 更透明 */
   overflow: hidden;
 }
 .user-avatar.data-v-93d46b61 {
@@ -220,7 +324,7 @@
   display: block;
   font-size: 22rpx;
   color: #7DB4D6;
-  background: rgba(125, 180, 214, 0.1);
+  background: rgba(160, 217, 231, 0.15); /* 更透明 */
   padding: 8rpx 16rpx;
   border-radius: 20rpx;
   width: -webkit-fit-content;
@@ -228,7 +332,7 @@
   margin: 0 auto;
 }
 
-/* 底部区域 - 固定在底部 */
+/* 底部区域 - 固定在底部 - 保持不变 */
 .bottom-section.data-v-93d46b61 {
   padding: 40rpx 0 80rpx;
   margin-top: auto;
@@ -238,21 +342,21 @@
   width: 100%;
   height: 100rpx;
   border-radius: 50rpx;
-  background: linear-gradient(135deg, #7DB4D6 0%, #2E5F8A 100%);
+  background: linear-gradient(135deg, var(--theme-blue-light) 0%, var(--theme-blue-dark) 100%);
   color: #fff;
   font-size: 32rpx;
   font-weight: 500;
   border: none;
   box-shadow: 
-    0 6rpx 24rpx rgba(125, 180, 214, 0.3),
-    0 2rpx 8rpx rgba(46, 95, 138, 0.2);
+    0 6rpx 24rpx rgba(160, 217, 231, 0.35), /* 阴影颜色调整 */
+    0 2rpx 8rpx rgba(46, 95, 138, 0.2); 
   transition: all 0.3s ease;
   margin-bottom: 40rpx;
 }
 .login-entry-btn.data-v-93d46b61:active,
 .enter-btn.data-v-93d46b61:active {
   transform: translateY(2rpx);
-  box-shadow: 0 4rpx 16rpx rgba(125, 180, 214, 0.4);
+  box-shadow: 0 4rpx 16rpx rgba(160, 217, 231, 0.45);
 }
 .enter-btn.data-v-93d46b61:disabled {
   opacity: 0.5;
@@ -280,7 +384,7 @@
   letter-spacing: 2rpx;
 }
 
-/* 响应式调整 */
+/* 响应式调整 - 保持不变 */
 @media screen and (max-width: 350px) {
 .welcome-content.data-v-93d46b61 {
     padding: 0 40rpx;

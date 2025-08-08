@@ -57,9 +57,8 @@ const _sfc_main = {
           icon: "success"
         });
         startCountdown();
-        common_vendor.index.__f__("log", "at pages/components/LoginForm/LoginForm.vue:154", "Mock的验证码是:", data.smsCode);
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/components/LoginForm/LoginForm.vue:157", "发送验证码失败:", error);
+        common_vendor.index.__f__("error", "at pages/components/LoginForm/LoginForm.vue:156", "发送验证码失败:", error);
         phoneError.value = error.message || "发送失败，请重试";
       } finally {
         sendingCode.value = false;
@@ -79,10 +78,10 @@ const _sfc_main = {
             smsCode: loginForm.value.smsCode
           }
         });
-        common_vendor.index.__f__("log", "at pages/components/LoginForm/LoginForm.vue:184", "登录成功，获取到的数据:", resultData);
+        common_vendor.index.__f__("log", "at pages/components/LoginForm/LoginForm.vue:183", "登录成功，获取到的数据:", resultData);
         emit("loginSuccess", resultData);
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/components/LoginForm/LoginForm.vue:190", "登录失败:", error);
+        common_vendor.index.__f__("error", "at pages/components/LoginForm/LoginForm.vue:189", "登录失败:", error);
         codeError.value = error.message || "登录失败，请重试";
       } finally {
         isLogging.value = false;

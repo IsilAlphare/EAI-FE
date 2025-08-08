@@ -1,6 +1,8 @@
 "use strict";
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 const common_vendor = require("./common/vendor.js");
+const store_user = require("./store/user.js");
+const store_checkin = require("./store/checkin.js");
 if (!Math) {
   "./pages/welcome/index.js";
   "./pages/login/index.js";
@@ -11,16 +13,27 @@ if (!Math) {
   "./pages/checkin/teacher/select-method.js";
   "./pages/checkin/teacher/number-setup.js";
   "./pages/checkin/teacher/qr-active.js";
+  "./pages/checkin/teacher/select-class.js";
+  "./pages/record/index.js";
 }
 const _sfc_main = {
-  onLaunch: function() {
-    common_vendor.index.__f__("log", "at App.vue:4", "App Launch");
-  },
-  onShow: function() {
-    common_vendor.index.__f__("log", "at App.vue:7", "App Show");
-  },
-  onHide: function() {
-    common_vendor.index.__f__("log", "at App.vue:10", "App Hide");
+  __name: "App",
+  setup(__props) {
+    common_vendor.onLaunch(() => {
+      common_vendor.index.__f__("log", "at App.vue:7", "App Launch");
+      const userStore = store_user.useUserStore();
+      const checkinStore = store_checkin.useCheckinStore();
+      userStore.loadUserFromStorage();
+      checkinStore.loadSessionFromStorage();
+    });
+    common_vendor.onShow(() => {
+      common_vendor.index.__f__("log", "at App.vue:21", "App Show");
+    });
+    common_vendor.onHide(() => {
+      common_vendor.index.__f__("log", "at App.vue:24", "App Hide");
+    });
+    return () => {
+    };
   }
 };
 function createApp() {

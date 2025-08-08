@@ -151,15 +151,14 @@ const sendSmsCode = async () => {
 	});
 	startCountdown();
 	
-	console.log('Mock的验证码是:', data.smsCode);
-    } catch (error) {
-        // request 封装里已经处理了弹窗，这里可以只在控制台打印错误
-        console.error('发送验证码失败:', error);
-        phoneError.value = error.message || '发送失败，请重试';
-      } finally {
-        sendingCode.value = false;
-      }
-    };
+	} catch (error) {
+		// request 封装里已经处理了弹窗，这里可以只在控制台打印错误
+		console.error('发送验证码失败:', error);
+		phoneError.value = error.message || '发送失败，请重试';
+	} finally {
+		sendingCode.value = false;
+  }
+};
 
 // 验证码登录
 const handleSmsLogin = async () => {

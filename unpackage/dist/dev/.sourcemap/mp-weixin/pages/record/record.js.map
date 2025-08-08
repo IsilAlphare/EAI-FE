@@ -1,0 +1,1 @@
+{"version":3,"file":"record.js","sources":["../../../../Download/HBuilderX.4.75.2025071105/HBuilderX/plugins/uniapp-cli-vite/uniPage:/cGFnZXMvcmVjb3JkL3JlY29yZC52dWU"],"sourcesContent":["import MiniProgramPage from 'E:/Private/Project/2024~2025/EAIminiapp/pages/record/record.vue'\nwx.createPage(MiniProgramPage)"],"names":[],"mappings":";;;;;;;AACA,GAAG,WAAW,eAAe;"}

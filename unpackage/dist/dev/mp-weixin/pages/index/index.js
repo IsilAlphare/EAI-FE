@@ -15,7 +15,7 @@ const _sfc_main = {
     const aboutModalVisible = common_vendor.ref(false);
     const navigateTo = (url) => {
       if (url === "/pages/checkin/index") {
-        const targetUrl = userStore.userInfo.role === "TEACHER" ? "/pages/checkin/teacher/index" : "/pages/checkin/index";
+        const targetUrl = userStore.userInfo.role === 2 || 0 ? "/pages/checkin/teacher/index" : "/pages/checkin/index";
         common_vendor.index.__f__("log", "at pages/index/index.vue:85", `角色: ${userStore.userInfo.role}, 导航到: ${targetUrl}`);
         common_vendor.index.navigateTo({
           url: targetUrl,
@@ -72,7 +72,6 @@ const _sfc_main = {
       async () => {
         await common_vendor.nextTick$1();
         navHeight.value = navBarRef.value.totalNavHeight.value || 135;
-        testUniCloud();
         common_vendor.watch(
           () => {
             var _a;
@@ -101,7 +100,7 @@ const _sfc_main = {
         f: common_vendor.o(goToProfile),
         g: common_vendor.t(displayName.value),
         h: common_vendor.o(($event) => navigateTo("/pages/checkin/index")),
-        i: common_vendor.o(($event) => navigateTo("/pages/homework/index")),
+        i: common_vendor.o(($event) => navigateTo("/pages/record/index")),
         j: common_vendor.o(($event) => navigateTo("/pages/profile/index")),
         k: common_vendor.o(openAboutModal),
         l: navHeight.value + "px",

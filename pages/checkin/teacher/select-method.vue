@@ -21,9 +21,8 @@
           <button class="method-button" @click="startQrCheckin">
             <view class="button-icon">📱</view>
             <view class="button-text-content">
-              <text class="method-title">二维码签到（目前不支持）</text>
+              <text class="method-title">二维码签到（目前测试中）</text>
               <text class="method-desc">系统生成动态二维码，学生扫码签到</text>
-			  <text class="method-desc">使用请修改APIfox中的接口字段</text> 
             </view>
           </button>
         </view>
@@ -37,7 +36,6 @@ import { ref, computed, watch, onMounted } from 'vue'
 import NavBar from '@/pages/components/NavBar/NavBar.vue'
 import { useCheckinStore } from '@/store/checkin'
 
-// --- 以下代码无变化 ---
 const navBarRef = ref(null)
 const navHeight = ref(88)
 const contentWrapperStyle = computed(() => ({ paddingTop: `${navHeight.value}px` }))
@@ -45,7 +43,6 @@ onMounted(() => {
   watch(() => navBarRef.value?.totalNavHeight, (val) => { if (val) navHeight.value = val }, { immediate: true })
 })
 const navigateTo = (url) => uni.navigateTo({ url })
-// ---
 
 const checkinStore = useCheckinStore()
 

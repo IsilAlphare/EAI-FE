@@ -1,19 +1,41 @@
 "use strict";
 const common_vendor = require("../common/vendor.js");
 const store_user = require("../store/user.js");
-const baseURL = "https://m1.apifoxmock.com/m1/6658880-6367033-default";
+const baseURL = "http://localhost:8888/api";
+const noAuthUrls = [
+  "/login",
+  // 登录接口
+  "/sms-code"
+  // 发送验证码接口 
+  // ... 其他不需要认证的接口，如注册、找回密码等
+];
 const request = (options) => {
   const userStore = store_user.useUserStore();
+  let requestUrl = baseURL + options.url;
+  if (options.params) {
+    const queryString = Object.keys(options.params).map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(options.params[key])}`).join("&");
+    requestUrl += `?${queryString}`;
+  }
+  const token = userStore.token;
+  let shouldAttachAuthHeader = true;
+  if (options.requireAuth === false || noAuthUrls.includes(options.url)) {
+    shouldAttachAuthHeader = false;
+  }
+  if (options.requireAuth === true) {
+    shouldAttachAuthHeader = true;
+  }
   return new Promise((resolve, reject) => {
     common_vendor.index.request({
-      url: baseURL + options.url,
+      url: requestUrl,
       method: options.method || "GET",
       data: options.data || {},
       header: {
         "Content-Type": "application/json",
-        // 如果有token，自动携带
-        "Authorization": userStore.token ? `Bearer ${userStore.token}` : "",
+        // 【核心修改】根据 shouldAttachAuthHeader 判断是否添加 Authorization 头
+        ...shouldAttachAuthHeader && token ? { "Authorization": ` ${token}` } : {},
+        // ...(shouldAttachAuthHeader && token ? { 'Authorization': `Bearer ${token}` } : {}),
         ...options.header
+        // 允许外部传入覆盖或添加其他header
       },
       success: (res) => {
         const responseData = res.data;

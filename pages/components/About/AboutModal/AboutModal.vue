@@ -42,7 +42,7 @@
               <view class="timeline-dot"></view>
               <view class="timeline-content">
                 <view class="timeline-date">2024年6月</view>
-                <text class="timeline-text">2022级研究生朱睿开发了初版后端，23级曾斌设计了初版前端</text>
+                <text class="timeline-text">2022级研究生朱睿开发了初版后端</text>
               </view>
             </view>
             
@@ -69,12 +69,21 @@
                 <text class="timeline-text">EAI平台正式接入SEECODER门户系统</text>
               </view>
             </view>
+			
+			<view class="timeline-item">
+			  <view class="timeline-dot"></view>
+			  <view class="timeline-content">
+			    <view class="timeline-date">2025年7~8月</view>
+			    <text class="timeline-text">2024级研究生肖羽&2025级研究生刘璐霖开发了初版小程序</text>
+			  </view>
+			</view>
           </view>
           
           <!-- 当前状态 -->
           <view class="current-status">
             <view class="status-icon">👥</view>
             <text class="status-text">目前，本平台由EAI组2024级和2025级全体成员共同开发维护</text>
+			<text class="status-text">小程序由肖羽（前端）、刘璐霖（后端）进行开发和维护</text>
           </view>
         </view>
         
@@ -103,10 +112,10 @@
           <view class="members-grid">
             <view class="grade-card">
               <view class="grade-header">
-                <text class="grade-title">2022级/2023级研究生</text>
+                <text class="grade-title">2022级研究生</text>
               </view>
               <view class="member-list">
-                <text class="member-item">朱睿、曾斌</text>
+                <text class="member-item">朱睿</text>
               </view>
             </view>
             

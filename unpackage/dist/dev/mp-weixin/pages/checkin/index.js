@@ -6,7 +6,7 @@ if (!Math) {
   NavBar();
 }
 const NavBar = () => "../components/NavBar/NavBar.js";
-const _sfc_main = {
+const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
   __name: "index",
   setup(__props) {
     const userStore = store_user.useUserStore();
@@ -20,10 +20,10 @@ const _sfc_main = {
       common_vendor.index.showLoading({ title: "正在获取签到状态..." });
       checkinStore.studentFetchActiveSession().then((res) => {
         if (!res.isActive) {
-          checkinStore.resetStudentStatus();
+          checkinStore.setStudentCheckedIn(false);
         }
       }).catch(() => {
-        checkinStore.resetStudentStatus();
+        checkinStore.setStudentCheckedIn(false);
       }).finally(() => {
         common_vendor.index.hideLoading();
       });
@@ -102,7 +102,6 @@ const _sfc_main = {
     });
     const contentWrapperStyle = common_vendor.computed(() => ({
       paddingTop: `${navHeight.value}px`,
-      // 让内容区撑满剩余屏幕
       minHeight: `calc(100vh - ${navHeight.value}px)`
     }));
     common_vendor.watch(() => checkinStore.session.isActive, (newVal) => {
@@ -136,29 +135,32 @@ const _sfc_main = {
           showBack: studentView.value !== "main"
         }),
         e: studentView.value === "main"
-      }, studentView.value === "main" ? {
+      }, studentView.value === "main" ? common_vendor.e({
         f: common_vendor.t(studentGreeting.value),
         g: common_vendor.t(formattedCurrentTime.value),
         h: common_vendor.t(studentButtonText.value),
         i: !common_vendor.unref(checkinStore).session.isActive || common_vendor.unref(checkinStore).studentHasCheckedIn,
-        j: common_vendor.o(studentAction)
-      } : studentView.value === "numberInput" ? {
-        l: common_vendor.f(studentCode.value, (item, index, i0) => {
+        j: common_vendor.o(studentAction),
+        k: common_vendor.unref(checkinStore).studentHasCheckedIn
+      }, common_vendor.unref(checkinStore).studentHasCheckedIn ? {} : !common_vendor.unref(checkinStore).session.isActive ? {} : {}, {
+        l: !common_vendor.unref(checkinStore).session.isActive
+      }) : studentView.value === "numberInput" ? {
+        n: common_vendor.f(studentCode.value, (item, index, i0) => {
           return {
             a: index,
             b: studentCode.value[index],
             c: common_vendor.o(($event) => studentCode.value[index] = $event.detail.value, index)
           };
         }),
-        m: !isStudentCodeValid.value,
-        n: common_vendor.o(submitNumberCode)
+        o: !isStudentCodeValid.value,
+        p: common_vendor.o(submitNumberCode)
       } : {}, {
-        k: studentView.value === "numberInput",
-        o: common_vendor.s(contentWrapperStyle.value)
+        m: studentView.value === "numberInput",
+        q: common_vendor.s(contentWrapperStyle.value)
       }) : {});
     };
   }
-};
+});
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["__scopeId", "data-v-1410bd6b"]]);
 wx.createPage(MiniProgramPage);
 //# sourceMappingURL=../../../.sourcemap/mp-weixin/pages/checkin/index.js.map

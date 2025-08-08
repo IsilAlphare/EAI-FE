@@ -63,7 +63,6 @@ const getSystemInfo = () => {
   // #ifdef MP-WEIXIN
   if (uni.getMenuButtonBoundingClientRect) {
     const menuButtonInfo = uni.getMenuButtonBoundingClientRect()
-    console.log('胶囊按钮信息:', menuButtonInfo)
     
     // 胶囊区域高度 = 胶囊底部位置 - 状态栏高度
     capsuleAreaHeight.value = menuButtonInfo.bottom - statusBarHeight.value

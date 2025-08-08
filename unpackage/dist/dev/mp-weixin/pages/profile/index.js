@@ -6,7 +6,7 @@ if (!Math) {
   NavBar();
 }
 const NavBar = () => "../components/NavBar/NavBar.js";
-const _sfc_main = {
+const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
   __name: "index",
   setup(__props) {
     const navBarRef = common_vendor.ref(null);
@@ -54,20 +54,31 @@ const _sfc_main = {
     const hidePhotoOptions = () => {
       showPhotoModal.value = false;
     };
-    const resetAvatar = () => {
-      userStore.resetToDefaultAvatar();
+    const resetAvatar = async () => {
       hidePhotoOptions();
-      common_vendor.index.showToast({ title: "已恢复默认头像", duration: 2e3 });
+      common_vendor.index.showLoading({ title: "处理中" });
+      try {
+        await userStore.updateUserProfile({ userAvatar: null });
+      } catch (e) {
+      } finally {
+        common_vendor.index.hideLoading();
+      }
     };
     const chooseFromAlbum = () => {
       common_vendor.index.chooseImage({
         count: 1,
         sizeType: ["compressed"],
         sourceType: ["album"],
-        success: (res) => {
-          userStore.setCustomAvatar(res.tempFilePaths[0]);
+        success: async (res) => {
           hidePhotoOptions();
-          common_vendor.index.showToast({ title: "头像更新成功", duration: 2e3 });
+          const newAvatarUrl = res.tempFilePaths[0];
+          common_vendor.index.showLoading({ title: "上传中" });
+          try {
+            await userStore.updateUserProfile({ userAvatar: newAvatarUrl });
+          } catch (e) {
+          } finally {
+            common_vendor.index.hideLoading();
+          }
         },
         fail: () => {
           common_vendor.index.showToast({ title: "选择照片失败", icon: "none" });
@@ -79,10 +90,16 @@ const _sfc_main = {
         count: 1,
         sizeType: ["compressed"],
         sourceType: ["camera"],
-        success: (res) => {
-          userStore.setCustomAvatar(res.tempFilePaths[0]);
+        success: async (res) => {
           hidePhotoOptions();
-          common_vendor.index.showToast({ title: "头像更新成功", duration: 2e3 });
+          const newAvatarUrl = res.tempFilePaths[0];
+          common_vendor.index.showLoading({ title: "上传中" });
+          try {
+            await userStore.updateUserProfile({ userAvatar: newAvatarUrl });
+          } catch (e) {
+          } finally {
+            common_vendor.index.hideLoading();
+          }
         },
         fail: () => {
           common_vendor.index.showToast({ title: "拍照失败", icon: "none" });
@@ -95,75 +112,112 @@ const _sfc_main = {
       editField.value = field;
       editValue.value = val || "";
     }
-    function saveEdit(field) {
+    async function saveEdit(field) {
       if (editField.value !== field)
         return;
-      userStore.setUserInfo({ [field]: editValue.value.trim() });
-      editField.value = "";
-      editValue.value = "";
-      common_vendor.index.showToast({ title: "修改成功", icon: "success", duration: 1500 });
+      common_vendor.index.showLoading({ title: "保存中" });
+      const oldValue = userStore.userInfo[field];
+      try {
+        await userStore.updateUserProfile({ [field]: editValue.value.trim() });
+        editField.value = "";
+        editValue.value = "";
+      } catch (e) {
+        editValue.value = oldValue;
+      } finally {
+        common_vendor.index.hideLoading();
+      }
     }
-    const genderList = ["男", "女", "未知"];
+    const genderEnumMap = { 0: "MAN", 1: "WOMAN" };
+    const genderDisplayList = ["男", "女"];
     const genderIndex = common_vendor.ref(0);
     common_vendor.onMounted(() => {
       setGenderPickerIndex();
     });
+    common_vendor.watch(() => userStore.userInfo.gender, setGenderPickerIndex);
     function setGenderPickerIndex() {
-      let idx = 2;
-      if (userStore.userInfo.gender === "MALE" || userStore.userInfo.gender === 1 || userStore.userInfo.gender === "男")
-        idx = 0;
-      if (userStore.userInfo.gender === "FEMALE" || userStore.userInfo.gender === 0 || userStore.userInfo.gender === "女")
-        idx = 1;
+      const gender = userStore.userInfo.gender;
+      let idx = 0;
+      if (typeof gender === "number") {
+        idx = gender === 0 || gender === 1 ? gender : 0;
+      } else {
+        const genderEnMap = { "MAN": 0, "WOMAN": 1 };
+        idx = genderEnMap[gender] !== void 0 ? genderEnMap[gender] : 0;
+      }
       genderIndex.value = idx;
     }
-    function onGenderChange(e) {
-      let val = e.detail ? e.detail.value : e;
-      genderIndex.value = val;
-      let g = genderList[val];
-      let realVal = g === "男" ? "MALE" : g === "女" ? "FEMALE" : "";
-      userStore.setUserInfo({ gender: realVal });
+    async function onGenderChange(e) {
+      const val = e.detail ? parseInt(e.detail.value, 10) : 0;
+      const newGender = genderEnumMap[val];
+      if (newGender !== userStore.userInfo.gender) {
+        common_vendor.index.showLoading({ title: "保存中" });
+        try {
+          await userStore.updateUserProfile({ gender: newGender });
+        } catch (e2) {
+          setGenderPickerIndex();
+        } finally {
+          common_vendor.index.hideLoading();
+        }
+      }
     }
-    const editBirthday = common_vendor.ref("");
-    function onBirthdayChange(e) {
-      let dateStr = e.detail ? e.detail.value : e;
-      editBirthday.value = dateStr;
-      userStore.setUserInfo({ birthday: dateStr });
+    common_vendor.ref("");
+    async function onBirthdayChange(e) {
+      const dateStr = e.detail ? e.detail.value : e;
+      if (dateStr !== userStore.userInfo.birthday) {
+        common_vendor.index.showLoading({ title: "保存中" });
+        try {
+          await userStore.updateUserProfile({ birthday: dateStr });
+        } catch (e2) {
+        } finally {
+          common_vendor.index.hideLoading();
+        }
+      }
     }
-    const roleList = ["学生", "教师"];
+    const roleEnumMap = { 0: "ADMIN", 1: "STUDENT", 2: "TEACHER" };
+    const roleDisplayList = ["学生", "教师", "管理员"];
     const roleIndex = common_vendor.ref(0);
     common_vendor.onMounted(() => {
       setRolePickerIndex();
     });
+    common_vendor.watch(() => userStore.userInfo.role, setRolePickerIndex);
     function setRolePickerIndex() {
-      let role = userStore.userInfo.role || "";
-      let idx = roleList.findIndex((r) => formatRoleEn(r) === role);
+      const role = userStore.userInfo.role;
+      let idx = 0;
+      if (typeof role === "number") {
+        idx = role >= 0 && role < roleDisplayList.length ? role : 0;
+      } else {
+        const roleEnMap = { "STUDENT": 0, "TEACHER": 1, "ADMIN": 2 };
+        idx = roleEnMap[role] !== void 0 ? roleEnMap[role] : 0;
+      }
       roleIndex.value = idx >= 0 ? idx : 0;
     }
     function onRoleChange(e) {
-      let idx = e.detail ? e.detail.value : e;
-      roleIndex.value = idx;
-      let enMap = ["STUDENT", "TEACHER"];
-      userStore.setUserInfo({ role: enMap[idx] });
+      let idx = e.detail ? parseInt(e.detail.value, 10) : 0;
+      const newRole = roleEnumMap[idx];
+      if (newRole !== userStore.userInfo.role) {
+        common_vendor.index.showToast({ title: "身份信息无法手动修改", icon: "none" });
+        setRolePickerIndex();
+      }
     }
     function formatRole(role) {
-      const roleMap = { STUDENT: "学生", TEACHER: "教师" };
+      const roleMap = { STUDENT: "学生", TEACHER: "教师", ADMIN: "管理员" };
+      const roleMapNum = { 1: "学生", 2: "教师", 0: "管理员" };
+      if (typeof role === "number") {
+        return roleMapNum[role] || "未设置";
+      }
       return roleMap[role] || "未设置";
-    }
-    function formatRoleEn(cn) {
-      const map = { "学生": "STUDENT", "教师": "TEACHER" };
-      return map[cn] || "";
     }
     function formatGender(gender) {
       if (gender === null || gender === void 0 || gender === "")
         return "未设置";
-      const genderMap = { MALE: "男", FEMALE: "女", male: "男", female: "女", 1: "男", 0: "女", "男": "男", "女": "女" };
+      const genderMap = { MAN: "男", WOMAN: "女", 0: "男", 1: "女" };
       return genderMap[gender] || "未设置";
     }
     function formatBirthday(birthday) {
       if (!birthday)
         return "未设置";
-      if (typeof birthday === "number")
-        return new Date(birthday).toLocaleDateString();
+      if (typeof birthday === "string" && birthday.includes("T")) {
+        return birthday.split("T")[0];
+      }
       return birthday;
     }
     return (_ctx, _cache) => {
@@ -217,14 +271,14 @@ const _sfc_main = {
         H: common_vendor.o(($event) => beginEdit("phone", common_vendor.unref(userStore).userInfo.phone))
       }, {
         I: common_vendor.t(formatGender(common_vendor.unref(userStore).userInfo.gender)),
-        J: genderList,
+        J: genderDisplayList,
         K: genderIndex.value,
         L: common_vendor.o(onGenderChange),
         M: common_vendor.t(formatBirthday(common_vendor.unref(userStore).userInfo.birthday)),
-        N: editBirthday.value,
+        N: common_vendor.unref(userStore).userInfo.birthday || "",
         O: common_vendor.o(onBirthdayChange),
         P: common_vendor.t(formatRole(common_vendor.unref(userStore).userInfo.role)),
-        Q: roleList,
+        Q: roleDisplayList,
         R: roleIndex.value,
         S: common_vendor.o(onRoleChange),
         T: editField.value === "officialEmail"
@@ -274,7 +328,7 @@ const _sfc_main = {
       });
     };
   }
-};
+});
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["__scopeId", "data-v-201c0da5"]]);
 wx.createPage(MiniProgramPage);
 //# sourceMappingURL=../../../.sourcemap/mp-weixin/pages/profile/index.js.map

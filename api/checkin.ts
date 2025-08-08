@@ -1,45 +1,155 @@
-// src/api/checkin.js
-import { request } from '@/utils/request.ts' // 引入你的请求封装
+// src/api/checkin.ts
+import { request } from '@/utils/request';
 
-// 教师 - 创建签到
-export const createCheckinApi = (data) => {
-  return request({
-    url: '/checkin/create',
-    method: 'POST',
-    data
-  })
+// --- 类型定义 ---
+
+// 创建签到任务请求体
+interface CreateCheckinRequest {
+  teacherId: string;
+  courseId: string | number | null;
+  classIds: string[];
+  signType: 'NUMBER' | 'QR';
+  signCode?: string;
 }
 
-// 教师 - 获取签到状态
-export const getCheckinStatusApi = (checkinId) => {
-  return request({
-    url: `/checkin/status/${checkinId}`,
+// 创建签到任务返回的单个任务项的接口
+interface CreateCheckinTaskItem {
+  id: string | number;
+  teacherId: string | number;
+  courseId: string | number;
+  classId: string | number;
+  createTime: string;
+  endTime: string | null;
+  signType: 'NUMBER' | 'QR';
+  status: 'NOT_START' | 'PROCESSING' | 'FINISHED' | 'CANCELLED' | string;
+  totalNumber: number;
+  signedNumber: number;
+  signCode: string;
+}
+export type CreateCheckinResponse = CreateCheckinTaskItem[];
+
+// 学生记录接口
+interface SignRecord {
+  id: string | number;
+  officialNumber: string;
+  studentName: string;
+  signTaskId: string | number;
+  signInTime: string | null;
+  signStatus: 'NOT_SIGNED' | 'SIGNED' | 'FINISHED' | string;
+}
+
+// 教师端获取签到状态的返回类型
+interface GetCheckinStatusResponse {
+  totalNumber: number;
+  signedNumber: number;
+  createdTime: string;
+  endTime: string | null;
+  status: 'NOT_START' | 'PROCESSING' | 'FINISHED' | 'CANCELLED' | string;
+  signCode: string;
+  signType?: 'NUMBER' | 'QR'; 
+  signRecords: SignRecord[];
+}
+
+// 获取某个班级签到任务详情的返回类型
+export type GetClassCheckinDetailsResponse = CreateCheckinTaskItem[];
+
+// 获取二维码内容响应
+interface GetQrCodeContentResponse {
+  qrCodeContent: string;
+}
+
+// 结束签到参数
+interface EndCheckinParams {
+  signTaskId: string | number;
+  teacherId: string | number;
+}
+
+// 【新增】获取学生班级信息的返回类型
+interface StudentClass {
+    classId: string | number;
+    className: string;
+    stuNumber: number;
+    classTime: string;
+    teacherId: string | number;
+}
+export type GetStudentClassesResponse = StudentClass[];
+
+
+// 学生 - 获取活跃签到任务响应
+export type GetActiveCheckinResponse = SignRecord[];
+
+
+// 学生 - 提交签到请求体
+interface SubmitCheckinRequest {
+	officialNumber: string | number;
+    signTaskId: string | number;
+    signCode: string;
+    type: string; // 提交的签到类型 NUMBER/QR
+
+}
+
+// --- API 接口封装 ---
+
+export const createCheckinApi = (data: CreateCheckinRequest): Promise<CreateCheckinResponse> => {
+  return request<CreateCheckinResponse>({
+    url: '/sign/create',
+    method: 'POST',
+    data
+  });
+};
+
+export const getCheckinStatusApi = (signTaskId: string | number): Promise<GetCheckinStatusResponse> => {
+  return request<GetCheckinStatusResponse>({
+    url: `/sign/status/${signTaskId}`,
     method: 'GET'
-  })
-}
+  });
+};
 
-// 教师 - 结束签到
-export const endCheckinApi = (data) => {
-  return request({
-    url: '/checkin/end',
+export const endCheckinApi = (params: EndCheckinParams): Promise<void> => {
+  return request<void>({
+    url: '/sign/end',
     method: 'POST',
-    data
-  })
-}
+    params,
+    data: {}
+  });
+};
 
-// 学生 - 查询当前活动签到
-export const getActiveCheckinApi = () => {
-  return request({
-    url: '/checkin/active',
+export const getQrCodeContentApi = (signTaskId: string | number): Promise<GetQrCodeContentResponse> => {
+  return request<GetQrCodeContentResponse>({
+    url: '/sign/qr',
+    method: 'GET',
+    params: { signTaskId }
+  });
+};
+
+export const getActiveCheckinApi = (params: { officialNumber: string | number }): Promise<GetActiveCheckinResponse> => {
+  return request<GetActiveCheckinResponse>({
+    url: '/sign/active',
+    method: 'GET',
+    params
+  });
+};
+
+// 【新增】获取某个班级签到任务详情的API
+export const getClassCheckinDetailsApi = (classId: string | number): Promise<GetClassCheckinDetailsResponse> => {
+  return request<GetClassCheckinDetailsResponse>({
+    url: `/sign/class/${classId}`,
     method: 'GET'
-  })
-}
+  });
+};
 
-// 学生 - 提交签到
-export const submitCheckinApi = (data) => {
-  return request({
-    url: '/checkin/submit',
+// 【新增】获取学生班级信息的API
+export const getClassByStudentApi = (officialNumber: string | number): Promise<GetStudentClassesResponse> => {
+    return request<GetStudentClassesResponse>({
+        url: `/class/student/${officialNumber}`,
+        method: 'GET'
+    });
+};
+
+export const submitCheckinApi = (data: SubmitCheckinRequest): Promise<void> => {
+  return request<void>({
+    url: '/sign/submit',
     method: 'POST',
     data
-  })
-}
+  });
+};

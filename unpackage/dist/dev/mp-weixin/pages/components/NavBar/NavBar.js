@@ -21,7 +21,6 @@ const _sfc_main = {
       statusBarHeight.value = systemInfo.statusBarHeight || 0;
       if (common_vendor.index.getMenuButtonBoundingClientRect) {
         const menuButtonInfo = common_vendor.index.getMenuButtonBoundingClientRect();
-        common_vendor.index.__f__("log", "at pages/components/NavBar/NavBar.vue:66", "胶囊按钮信息:", menuButtonInfo);
         capsuleAreaHeight.value = menuButtonInfo.bottom - statusBarHeight.value;
         contentHeight.value = 50;
         totalHeight.value = statusBarHeight.value + capsuleAreaHeight.value + contentHeight.value + 2;

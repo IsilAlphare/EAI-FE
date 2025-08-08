@@ -7,21 +7,34 @@
         <view class="code-input-area">
           <text class="area-label">指定4位签到数字</text>
           <view class="code-inputs">
-            <input v-for="(item, index) in numberCode" :key="index" v-model="numberCode[index]" type="number" maxlength="1"/>
+            <input
+              v-for="(item, index) in numberCode"
+              :key="index"
+              v-model="numberCode[index]"
+              type="number"
+              maxlength="1"
+              @input="handleInput(index, $event)"
+              @focus="handleFocus(index)"
+              @keydown.delete="handleDelete(index, $event)"
+              :ref="el => inputRefs[index] = el"
+            />
           </view>
-		  <button class="random-button" style="color: firebrick;" >重要：mock测试时请固定输入 2025</button>
+          <button class="random-button" style="color: firebrick;">重要：mock测试时请固定输入 2025</button>
           <button class="random-button" @click="generateRandomCode">随机生成</button>
         </view>
-        <button class="start-button" :disabled="!isCodeValid" @click="startNumberCheckin">开始签到</button>
+        <button class="start-button" :disabled="!isCodeValid || isCreatingCheckin" @click="startNumberCheckin">开始签到</button>
       </view>
     </view>
   </view>
 </template>
 
-<script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+<script setup lang="ts">
+import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import NavBar from '@/pages/components/NavBar/NavBar.vue'
 import { useCheckinStore } from '@/store/checkin'
+import { useUserStore } from '@/store/user'
+import { onLoad } from '@dcloudio/uni-app'
+import { useCheckinConfigStore } from '@/store/checkin-config';
 
 const navBarRef = ref(null)
 const navHeight = ref(88)
@@ -31,8 +44,29 @@ onMounted(() => {
 })
 
 const checkinStore = useCheckinStore()
-const numberCode = ref(['', '', '', ''])
-const isCodeValid = computed(() => numberCode.value.every(c => c !== '' && !isNaN(c)))
+const userStore = useUserStore()
+const configStore = useCheckinConfigStore();
+
+const numberCode = ref<string[]>(['', '', '', ''])
+const inputRefs = ref<any[]>([])
+const isCodeValid = computed(() => numberCode.value.every(c => c !== '' && !isNaN(Number(c))))
+const isCreatingCheckin = ref(false);
+
+const receivedCourseId = ref<string | number | null>(null);
+const receivedClassIds = ref<Array<string | number>>([]);
+const receivedTeacherId = ref<string | number | null>(null);
+const receivedMethod = ref<'qr' | 'number' | null>(null);
+
+onLoad(() => {
+  // 增加一个检查，如果关键参数缺失，则返回
+  if (configStore.config.teacherId === null || configStore.config.teacherId === undefined || configStore.config.classIds.length === 0 || configStore.config.method === null) {
+    uni.showToast({ title: '参数缺失，请重新发起签到', icon: 'none' });
+    setTimeout(() => {
+      uni.reLaunch({ url: '/pages/checkin/teacher/index' });
+    }, 1500);
+  }
+});
+
 
 const generateRandomCode = () => {
   let code = ''
@@ -40,28 +74,78 @@ const generateRandomCode = () => {
     code += Math.floor(Math.random() * 10)
   }
   numberCode.value = code.split('')
+  nextTick(() => {
+    if (inputRefs.value[3] && inputRefs.value[3].focus) {
+      inputRefs.value[3].focus();
+    }
+  });
 }
 
-// 【改造】startNumberCheckin 函数
-const startNumberCheckin = () => {
-  if (!isCodeValid.value) return;
+const handleInput = (index: number, event: any) => {
+  const value = event.detail.value;
+  if (value.length > 1) { numberCode.value[index] = value.charAt(0); } else { numberCode.value[index] = value; }
+  if (value && index < 3) {
+    nextTick(() => {
+      if (inputRefs.value[index + 1] && inputRefs.value[index + 1].focus) { inputRefs.value[index + 1].focus(); }
+    });
+  }
+};
+const handleDelete = (index: number, event: any) => {
+  if (event.key === 'Backspace' && numberCode.value[index] === '' && index > 0) {
+    nextTick(() => {
+      if (inputRefs.value[index - 1] && inputRefs.value[index - 1].focus) { inputRefs.value[index - 1].focus(); }
+    });
+  }
+};
+const handleFocus = (index: number) => {
+  nextTick(() => {
+    if (inputRefs.value[index] && inputRefs.value[index].select) { inputRefs.value[index].select(); }
+  });
+};
+
+
+const startNumberCheckin = async () => {
+  if (!isCodeValid.value) {
+    uni.showToast({ title: '请输入完整的4位数字签到码', icon: 'none' });
+    return;
+  }
   const code = numberCode.value.join('');
 
+  // 从 store 中获取所有参数
+	const courseId = configStore.config.courseId;
+	const classIds = configStore.config.classIds;
+	const teacherId = configStore.config.teacherId;
+
+	if (teacherId === null || teacherId === undefined || classIds.length === 0 || !isCodeValid.value) {
+	   uni.showToast({ title: '签到信息缺失，请返回重新发起签到', icon: 'none' });
+	   setTimeout(() => uni.reLaunch({ url: '/pages/checkin/teacher/index' }), 1500);
+	   return;
+	}
+
+  isCreatingCheckin.value = true;
   uni.showLoading({ title: '正在创建...' });
 
-  // 调用改造后的 action，传入 method 和 code
-  checkinStore.createCheckin({ method: 'number', code: code })
-    .then(() => {
-      // 创建成功后，签到信息已存入 store，返回教师主页显示
-      uni.reLaunch({ url: '/pages/checkin/teacher/index' });
-    })
-    .catch(() => {
-      // 失败提示由 request.ts 自动处理
-    })
-    .finally(() => {
-      uni.hideLoading();
+  try {
+    await checkinStore.createCheckin({
+      method: 'number',
+      code: code,
+      teacherId: String(teacherId),
+      courseId: courseId,
+      classIds: classIds,
     });
-}
+    
+    uni.hideLoading();
+    uni.showToast({ title: '签到任务发起成功', icon: 'success' });
+	
+    configStore.clearConfig();
+    uni.reLaunch({ url: '/pages/checkin/teacher/index' });
+  } catch (error) {
+    uni.hideLoading();
+    console.error('发起签到失败:', error);
+  } finally {
+    isCreatingCheckin.value = false;
+  }
+};
 </script>
 
 <style scoped>

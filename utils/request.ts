@@ -1,41 +1,75 @@
 // utils/request.ts
 import { useUserStore } from '@/store/user'
 
-// 从Apifox获取你的项目Mock地址
-const baseURL = 'https://m1.apifoxmock.com/m1/6658880-6367033-default'; 
-export const request = (options) => {
+const baseURL = 'http://localhost:8888/api'; // 本地开发
+// const baseURL = 'http://8.130.28.19:8060/api'; // 正式环境
+
+// 不需要认证的接口路径列表
+const noAuthUrls = [
+  '/login',       // 登录接口
+  '/sms-code'     // 发送验证码接口 
+  // ... 其他不需要认证的接口，如注册、找回密码等
+];
+
+export const request = <T = any>(options: {
+  url: string; // 这里的 url 是相对路径，例如 '/sms-code'
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  data?: any;
+  header?: Record<string, string>;
+  params?: Record<string, string | number>;
+  // 【新增】一个选项，可以显式覆盖是否需要认证，用于特殊情况
+  requireAuth?: boolean; 
+}): Promise<T> => {
   const userStore = useUserStore();
   
+  let requestUrl = baseURL + options.url;
+  if (options.params) {
+    const queryString = Object.keys(options.params)
+      .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(options.params![key])}`)
+      .join('&');
+    requestUrl += `?${queryString}`;
+  }
+
+  // 【核心修改】判断当前请求是否需要认证
+  const token = userStore.token;
+  // 默认需要认证，除非url在noAuthUrls中，或者options.requireAuth明确为false
+  let shouldAttachAuthHeader = true; 
+  if (options.requireAuth === false || noAuthUrls.includes(options.url)) {
+    shouldAttachAuthHeader = false;
+  }
+  // 如果明确要求认证，但没有token，则保持应该附带，但header会是空字符串
+  if (options.requireAuth === true) {
+      shouldAttachAuthHeader = true;
+  }
+
+
   return new Promise((resolve, reject) => {
     uni.request({
-      url: baseURL + options.url,
+      url: requestUrl,
       method: options.method || 'GET',
       data: options.data || {},
       header: {
         'Content-Type': 'application/json',
-        // 如果有token，自动携带
-        'Authorization': userStore.token ? `Bearer ${userStore.token}` : '',
-        ...options.header
+        // 【核心修改】根据 shouldAttachAuthHeader 判断是否添加 Authorization 头
+        ...(shouldAttachAuthHeader && token ? { 'Authorization': ` ${token}` } : {}),
+		// ...(shouldAttachAuthHeader && token ? { 'Authorization': `Bearer ${token}` } : {}),
+		
+        ...options.header // 允许外部传入覆盖或添加其他header
       },
-      success: (res) => {
-        // 后端返回的数据在 res.data 中
-        const responseData = res.data;
-        
-        // 统一处理业务状态码
+      success: (res: UniApp.RequestSuccessCallbackResult) => {
+        const responseData = res.data; // responseData 没有类型定义
+
         if (responseData.code === 200) {
-          // 只返回核心数据 data 部分给业务层
           resolve(responseData.data); 
         } else {
-          // 业务错误，统一弹窗提示
           uni.showToast({
             title: responseData.message || '操作失败',
             icon: 'none'
           });
-          // 将错误信息 reject 出去，让业务层的 catch 捕获
           reject(responseData);
         }
       },
-      fail: (err) => {
+      fail: (err: UniApp.RequestFailCallbackResult) => {
         uni.showToast({
           title: '网络错误，请稍后重试',
           icon: 'none'

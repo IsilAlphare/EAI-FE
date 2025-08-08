@@ -12,9 +12,7 @@ const _sfc_main = {
     const loginFormRef = common_vendor.ref(null);
     const userStore = store_user.useUserStore();
     const handleLoginSuccess = (result) => {
-      common_vendor.index.__f__("log", "at pages/login/index.vue:25", "登录成功结果:", result);
-      userStore.setUserInfo(result.userInfo);
-      common_vendor.index.setStorageSync("token", result.token);
+      userStore.setUserInfo(result.userInfo, result.token);
       common_vendor.index.setStorageSync("loginType", result.loginType);
       common_vendor.index.showToast({
         title: "登录成功",

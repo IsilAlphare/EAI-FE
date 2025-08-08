@@ -37,8 +37,8 @@
           <text class="menu-text">课堂签到</text>
           <text class="arrow">></text>
         </view>
-        <view class="menu-item" @click="navigateTo('/pages/homework/index')">
-          <text class="menu-text">我的作业</text>
+        <view class="menu-item" @click="navigateTo('/pages/record/index')">
+          <text class="menu-text">我的签到记录</text>
           <text class="arrow">></text>
         </view>
         <view class="menu-item" @click="navigateTo('/pages/profile/index')">
@@ -78,7 +78,7 @@ const navigateTo = (url) => {
   // 判断目标 URL 是否是签到页面的入口
   if (url === '/pages/checkin/index') {
     // 根据用户角色决定真正的目标页面
-    const targetUrl = userStore.userInfo.role === 'TEACHER' 
+    const targetUrl = userStore.userInfo.role === 2 || 0
       ? '/pages/checkin/teacher/index' // 教师端签到主页
       : '/pages/checkin/index';       // 学生端签到主页
 
@@ -150,41 +150,12 @@ const goToProfile = () => {
   })
 }
 
-// 测试uniCloud连接
-// const testUniCloud = async () => {
-//   try {
-//     console.log('测试uniCloud连接...')
-    
-//     const result = await uniCloud.callFunction({
-//       name: 'smsLogin',
-//       data: {
-//         action: 'test',
-//         message: 'hello'
-//       }
-//     })
-    
-//     console.log('连接成功:', result)
-//     uni.showToast({
-//       title: '连接成功',
-//       icon: 'success'
-//     })
-    
-//   } catch (error) {
-//     console.error('连接失败:', error)
-//     uni.showToast({
-//       title: '连接失败: ' + error.message,
-//       icon: 'none',
-//       duration: 3000
-//     })
-//   }
-// }
 
 
 onMounted(
  async () => {
    await nextTick()
    navHeight.value = navBarRef.value.totalNavHeight.value || 135
-   testUniCloud()
    watch(
        () => navBarRef.value?.totalNavHeight.value,
        (val) => { if (val) navHeight.value = val },

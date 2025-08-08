@@ -5,7 +5,6 @@
       <view class="header">
         <text class="header-title">个人中心</text>
       </view>
-      <!-- 头像区域 -->
       <view class="profile-section">
         <view class="avatar-container" @click="showPhotoOptions">
           <view
@@ -32,9 +31,7 @@
           </view>
         </view>
       </view>
-      <!-- 信息列表（支持内页编辑）-->
       <view class="info-list">
-        <!-- 姓名 -->
         <view class="info-item">
           <text class="info-label">姓名</text>
           <view class="info-value flex-row">
@@ -55,7 +52,6 @@
           </view>
         </view>
 
-        <!-- 英文名 -->
         <view class="info-item">
           <text class="info-label">英文名</text>
           <view class="info-value flex-row">
@@ -76,7 +72,6 @@
           </view>
         </view>
 
-        <!-- 电话 -->
         <view class="info-item">
           <text class="info-label">电话</text>
           <view class="info-value flex-row">
@@ -98,12 +93,11 @@
           </view>
         </view>
 
-        <!-- 性别 -->
         <view class="info-item">
           <text class="info-label">性别</text>
           <picker
             mode="selector"
-            :range="genderList"
+            :range="genderDisplayList"
             :value="genderIndex"
             @change="onGenderChange"
           >
@@ -111,24 +105,22 @@
           </picker>
         </view>
 
-        <!-- 生日 -->
         <view class="info-item">
           <text class="info-label">生日</text>
           <picker
             mode="date"
-            :value="editBirthday"
+            :value="userStore.userInfo.birthday || ''"
             @change="onBirthdayChange"
           >
             <view class="info-value edit-text">{{ formatBirthday(userStore.userInfo.birthday) }}</view>
           </picker>
         </view>
 
-        <!-- 身份 -->
         <view class="info-item">
           <text class="info-label">身份</text>
           <picker
             mode="selector"
-            :range="roleList"
+            :range="roleDisplayList"
             :value="roleIndex"
             @change="onRoleChange"
           >
@@ -136,7 +128,6 @@
           </picker>
         </view>
 
-        <!-- 官方邮箱 -->
         <view class="info-item">
           <text class="info-label">官方邮箱</text>
           <view class="info-value flex-row">
@@ -157,7 +148,6 @@
           </view>
         </view>
 
-        <!-- 联系邮箱 -->
         <view class="info-item">
           <text class="info-label">联系邮箱</text>
           <view class="info-value flex-row">
@@ -178,7 +168,6 @@
           </view>
         </view>
 
-        <!-- 学号/工号 -->
         <view class="info-item">
           <text class="info-label">学号/工号</text>
           <view class="info-value flex-row">
@@ -199,14 +188,7 @@
           </view>
         </view>
 
-        <!-- 密码修改 -->
-        <!-- <view class="info-item" @click="goToPasswordChange">
-          <text class="info-label">密码修改</text>
-          <text class="info-value"></text>
-          <text class="arrow">></text>
-        </view> -->
-      </view>
-      <!-- 头像弹窗 -->
+        </view>
       <view v-if="showPhotoModal" class="photo-modal" @click="hidePhotoOptions">
         <view class="photo-modal-content" @click.stop>
           <view class="photo-tip">
@@ -235,7 +217,7 @@
   </view>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, onMounted, nextTick, watch } from 'vue'
 import { useUserStore } from '@/store/user'
 import { getUserAvatarConfig } from '@/utils/defaultUtils'
@@ -264,7 +246,6 @@ const handleLogout = () => {
     content: '确定要退出登录吗？',
     success: (res) => {
       if (res.confirm) {
-        // 用户确认后，调用 store 中的清理函数
         userStore.clearUserInfo();
       }
     }
@@ -279,20 +260,31 @@ const onAvatarTouchStart = () => { showCamera.value = true }
 const onAvatarTouchEnd   = () => { showCamera.value = false }
 const showPhotoOptions = () => { showPhotoModal.value = true }
 const hidePhotoOptions = () => { showPhotoModal.value = false }
-const resetAvatar = () => {
-  userStore.resetToDefaultAvatar()
+const resetAvatar = async () => {
   hidePhotoOptions()
-  uni.showToast({ title: '已恢复默认头像', duration: 2000 })
+  uni.showLoading({ title: '处理中' })
+  try {
+      await userStore.updateUserProfile({ userAvatar: null });
+  } catch (e) {
+  } finally {
+      uni.hideLoading();
+  }
 }
 const chooseFromAlbum = () => {
   uni.chooseImage({
     count: 1,
     sizeType: ['compressed'],
     sourceType: ['album'],
-    success: (res) => {
-      userStore.setCustomAvatar(res.tempFilePaths[0])
+    success: async (res) => {
       hidePhotoOptions()
-      uni.showToast({ title: '头像更新成功', duration: 2000 })
+      const newAvatarUrl = res.tempFilePaths[0];
+      uni.showLoading({ title: '上传中' });
+      try {
+          await userStore.updateUserProfile({ userAvatar: newAvatarUrl });
+      } catch (e) {
+      } finally {
+          uni.hideLoading();
+      }
     },
     fail: () => { uni.showToast({ title: '选择照片失败', icon: 'none' }) }
   })
@@ -302,10 +294,16 @@ const takePhoto = () => {
     count: 1,
     sizeType: ['compressed'],
     sourceType: ['camera'],
-    success: (res) => {
-      userStore.setCustomAvatar(res.tempFilePaths[0])
+    success: async (res) => {
       hidePhotoOptions()
-      uni.showToast({ title: '头像更新成功', duration: 2000 })
+      const newAvatarUrl = res.tempFilePaths[0];
+      uni.showLoading({ title: '上传中' });
+      try {
+          await userStore.updateUserProfile({ userAvatar: newAvatarUrl });
+      } catch (e) {
+      } finally {
+          uni.hideLoading();
+      }
     },
     fail: () => { uni.showToast({ title: '拍照失败', icon: 'none' }) }
   })
@@ -315,83 +313,128 @@ const takePhoto = () => {
 const editField = ref('')
 const editValue = ref('')
 
-// 支持失焦/回车保存
 function beginEdit(field, val) {
   editField.value = field
   editValue.value = val || ''
 }
-function saveEdit(field) {
+async function saveEdit(field) {
   if (editField.value !== field) return
-  userStore.setUserInfo({ [field]: editValue.value.trim() })
-  editField.value = ''
-  editValue.value = ''
-  uni.showToast({ title: '修改成功', icon: 'success', duration: 1500 })
+  uni.showLoading({ title: '保存中' });
+  const oldValue = userStore.userInfo[field];
+  try {
+      await userStore.updateUserProfile({ [field]: editValue.value.trim() });
+      editField.value = ''
+      editValue.value = ''
+  } catch (e) {
+      editValue.value = oldValue;
+  } finally {
+      uni.hideLoading();
+  }
 }
 
 // 性别
-const genderList = ['男', '女', '未知']
-const genderIndex = ref(0)
+const genderEnumMap = { 0: 'MAN', 1: 'WOMAN' };
+const genderDisplayList = ['男', '女'];
+const genderIndex = ref(0);
 onMounted(() => {
-  setGenderPickerIndex()
-})
+  setGenderPickerIndex();
+});
+watch(() => userStore.userInfo.gender, setGenderPickerIndex);
+
 function setGenderPickerIndex() {
-  let idx = 2
-  if (userStore.userInfo.gender === 'MALE' || userStore.userInfo.gender === 1 || userStore.userInfo.gender === '男') idx = 0
-  if (userStore.userInfo.gender === 'FEMALE' || userStore.userInfo.gender === 0 || userStore.userInfo.gender === '女') idx = 1
-  genderIndex.value = idx
+  const gender = userStore.userInfo.gender;
+  let idx = 0;
+  // 【修正】使用后端返回的数字进行索引
+  if (typeof gender === 'number') {
+      idx = (gender === 0 || gender === 1) ? gender : 0;
+  } else {
+      const genderEnMap = { 'MAN': 0, 'WOMAN': 1 };
+      idx = genderEnMap[gender] !== undefined ? genderEnMap[gender] : 0;
+  }
+  genderIndex.value = idx;
 }
-function onGenderChange(e) {
-  let val = e.detail ? e.detail.value : e
-  genderIndex.value = val
-  let g = genderList[val]
-  let realVal = (g === '男') ? 'MALE' : (g === '女' ? 'FEMALE' : '')
-  userStore.setUserInfo({ gender: realVal })
+async function onGenderChange(e) {
+  const val = e.detail ? parseInt(e.detail.value, 10) : 0;
+  const newGender = genderEnumMap[val];
+  
+  if (newGender !== userStore.userInfo.gender) {
+      uni.showLoading({ title: '保存中' });
+      try {
+          // 向后端发送 string 类型
+          await userStore.updateUserProfile({ gender: newGender });
+      } catch (e) {
+          setGenderPickerIndex();
+      } finally {
+          uni.hideLoading();
+      }
+  }
 }
 
 // 生日
 const editBirthday = ref('')
-function onBirthdayChange(e) {
-  let dateStr = e.detail ? e.detail.value : e
-  editBirthday.value = dateStr
-  userStore.setUserInfo({ birthday: dateStr })
+async function onBirthdayChange(e) {
+  const dateStr = e.detail ? e.detail.value : e
+  if (dateStr !== userStore.userInfo.birthday) {
+      uni.showLoading({ title: '保存中' });
+      try {
+          await userStore.updateUserProfile({ birthday: dateStr });
+      } catch (e) {
+      } finally {
+          uni.hideLoading();
+      }
+  }
 }
 
 // 身份
-const roleList = ['学生', '教师']
-const roleIndex = ref(0)
+const roleEnumMap = { 0: 'ADMIN', 1: 'STUDENT', 2: 'TEACHER' };
+const roleDisplayList = ['学生', '教师', '管理员'];
+const roleIndex = ref(0);
 onMounted(() => {
-  setRolePickerIndex()
+  setRolePickerIndex();
 })
+watch(() => userStore.userInfo.role, setRolePickerIndex);
+
 function setRolePickerIndex() {
-  let role = userStore.userInfo.role || ''
-  let idx = roleList.findIndex(r => formatRoleEn(r) === role)
-  roleIndex.value = idx >= 0 ? idx : 0
+  const role = userStore.userInfo.role;
+  let idx = 0;
+  // 【修正】使用后端返回的数字进行索引
+  if (typeof role === 'number') {
+      idx = (role >= 0 && role < roleDisplayList.length) ? role : 0;
+  } else {
+      const roleEnMap = { 'STUDENT': 0, 'TEACHER': 1, 'ADMIN': 2 };
+      idx = roleEnMap[role] !== undefined ? roleEnMap[role] : 0;
+  }
+  roleIndex.value = idx >= 0 ? idx : 0;
 }
 function onRoleChange(e) {
-  let idx = e.detail ? e.detail.value : e
-  roleIndex.value = idx
-  let enMap = ['STUDENT', 'TEACHER']
-  userStore.setUserInfo({ role: enMap[idx] })
+    let idx = e.detail ? parseInt(e.detail.value, 10) : 0;
+    const newRole = roleEnumMap[idx];
+    if (newRole !== userStore.userInfo.role) {
+        uni.showToast({ title: '身份信息无法手动修改', icon: 'none' });
+        setRolePickerIndex();
+    }
 }
 
 // 信息格式化
 function formatRole(role) {
-  const roleMap = { STUDENT: '学生', TEACHER: '教师' }
-  return roleMap[role] || '未设置'
-}
-function formatRoleEn(cn) {
-  const map = { '学生': 'STUDENT', '教师': 'TEACHER' }
-  return map[cn] || ''
+  const roleMap = { STUDENT: '学生', TEACHER: '教师', ADMIN: '管理员' };
+  const roleMapNum = { 1: '学生', 2: '教师', 0: '管理员' };
+  if (typeof role === 'number') {
+      return roleMapNum[role] || '未设置';
+  }
+  return roleMap[role] || '未设置';
 }
 function formatGender(gender) {
-  if (gender === null || gender === undefined || gender === '') return '未设置'
-  const genderMap = { MALE: '男', FEMALE: '女', male: '男', female: '女', 1: '男', 0: '女', '男': '男', '女': '女' }
-  return genderMap[gender] || '未设置'
+  if (gender === null || gender === undefined || gender === '') return '未设置';
+  const genderMap = { MAN: '男', WOMAN: '女', 0: '男', 1: '女' };
+  return genderMap[gender] || '未设置';
 }
 function formatBirthday(birthday) {
   if (!birthday) return '未设置'
-  if (typeof birthday === 'number') return new Date(birthday).toLocaleDateString()
-  return birthday
+  if (typeof birthday === 'string' && birthday.includes('T')) {
+      return birthday.split('T')[0];
+  }
+  return birthday;
 }
 
 // 密码修改还是建议单独页面
@@ -399,12 +442,12 @@ function goToPasswordChange() {
   uni.showToast({
   	title: '页面尚未开发',
 	icon:'error'
-  })
-  // uni.navigateTo({ url: '/pages/profile/password-change' })
+  });
 }
 </script>
 
 <style scoped>
+/* 样式保持不变 */
 .container {
   min-height: 100vh;
   background-color: #f5f5f5;
@@ -502,7 +545,6 @@ function goToPasswordChange() {
 }
 .edit-text { color: #3498DB; cursor: pointer; }
 .arrow { font-size: 28rpx; color: #ccc; margin-left: 20rpx; }
-/* 照片选择弹窗样式...（保留你原来的那段即可） */
 .photo-modal {
   position: fixed;
   top: 0;
@@ -557,21 +599,16 @@ function goToPasswordChange() {
 }
 .photo-btn:active { background-color: #f8f8f8;}
 .photo-btn:last-child { border-bottom: none; }
-
-/* 【新增】退出按钮样式 */
 .logout-button-wrapper {
-  /* margin-top: 60rpx; */
   padding: 30rpx 30rpx;
   margin-bottom: 60rpx;
 }
-
 .logout-button {
-  background-color: #f56c6c; /* 红色，表示危险操作 */
+  background-color: #f56c6c;
   color: #ffffff;
   border-radius: 100rpx;
   font-size: 32rpx;
 }
-
 .logout-button:active {
   background-color: #d85858;
 }

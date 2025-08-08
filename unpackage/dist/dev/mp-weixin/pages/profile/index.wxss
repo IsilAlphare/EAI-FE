@@ -1,4 +1,5 @@
 
+/* 样式保持不变 */
 .container.data-v-201c0da5 {
   min-height: 100vh;
   background-color: #f5f5f5;
@@ -105,7 +106,6 @@
 }
 .arrow.data-v-201c0da5 { font-size: 28rpx; color: #ccc; margin-left: 20rpx;
 }
-/* 照片选择弹窗样式...（保留你原来的那段即可） */
 .photo-modal.data-v-201c0da5 {
   position: fixed;
   top: 0;
@@ -162,15 +162,12 @@ to { transform: translateY(0);}
 .photo-btn.data-v-201c0da5:active { background-color: #f8f8f8;}
 .photo-btn.data-v-201c0da5:last-child { border-bottom: none;
 }
-
-/* 【新增】退出按钮样式 */
 .logout-button-wrapper.data-v-201c0da5 {
-  /* margin-top: 60rpx; */
   padding: 30rpx 30rpx;
   margin-bottom: 60rpx;
 }
 .logout-button.data-v-201c0da5 {
-  background-color: #f56c6c; /* 红色，表示危险操作 */
+  background-color: #f56c6c;
   color: #ffffff;
   border-radius: 100rpx;
   font-size: 32rpx;

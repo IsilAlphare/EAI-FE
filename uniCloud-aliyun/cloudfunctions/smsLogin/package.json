@@ -1,7 +1,0 @@
-{
-  "name": "smsLogin",
-  "dependencies": {},
-  "extensions": {
-    "uni-cloud-jql": {}
-  }
-}

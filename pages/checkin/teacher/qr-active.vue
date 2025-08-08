@@ -6,140 +6,157 @@
         <view class="header-content">
           <text class="title">二维码签到</text>
         </view>
-        <view class="qr-code-area">
+        <view v-if="checkinStore.session.isActive" class="qr-code-area">
           <tki-qrcode
-            v-if="qrVal"
             cid="qrcode-canvas"
-            :val="qrVal"
-            :size="180"
+            :val="checkinStore.session.code"
+            :size="200"
             unit="rpx"
             :loadMake="true"
             :onval="true"
             background="#ffffff"
             foreground="#000000"
-          />
-          <text v-else class="tip">正在生成二维码...</text>
+            :using-2d-canvas="true"
+          ></tki-qrcode>
           <text class="tip">让学生扫描此码进行签到</text>
         </view>
-        <view class="status-preview">
-            <!-- 【无变化】数据源依然是 store -->
-            <text>已签到: {{ checkinStore.checkedInCount }}/{{ checkinStore.session.totalStudentCount }}</text>
+        <view v-else class="qr-code-area">
+          <text class="tip">正在创建签到中...</text>
+          <view class="loading-animation"></view>
         </view>
-        <button class="update-button" @click="goBackToIndex">查看签到详情</button>
+        <view class="status-preview">
+          <text>已签到: {{ checkinStore.checkedInCount }}/{{ checkinStore.session.totalStudentCount }}</text>
+        </view>
+        <button class="end-button" @click="endCheckinConfirm">结束签到</button>
       </view>
     </view>
   </view>
 </template>
 
-<script setup>
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue' // 【新增】onUnmounted
+<script setup lang="ts">
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import NavBar from '@/pages/components/NavBar/NavBar.vue'
 import { useCheckinStore } from '@/store/checkin'
-import { onReady, onShow, onHide } from '@dcloudio/uni-app' // 【新增】onShow, onHide
+import { useUserStore } from '@/store/user'
+import { onReady, onShow, onHide, onLoad } from '@dcloudio/uni-app'
 import TkiQrcode from '@/components/tki-qrcode/tki-qrcode.vue'
+import { getQrCodeContentApi } from '@/api/checkin';
+import { useCheckinConfigStore } from '@/store/checkin-config';
 
-// --- NavBar 相关的代码保持不变 ---
 const navBarRef = ref(null)
 const navHeight = ref(88)
 const contentWrapperStyle = computed(() => ({ paddingTop: `${navHeight.value}px` }))
 onMounted(() => {
   watch(() => navBarRef.value?.totalNavHeight, (val) => { if (val) navHeight.value = val }, { immediate: true })
 })
-// ---
 
 const checkinStore = useCheckinStore()
-const qrVal = ref('')
-const timer = ref(null) // 【新增】轮询定时器
+const userStore = useUserStore()
+const configStore = useCheckinConfigStore();
+const timer = ref<number | null>(null)
 
-// 【改造】不再需要 regenerateQrCode 函数
+const startQrCheckin = async () => {
+  const { courseId, classIds, teacherId } = configStore.config;
 
-const goBackToIndex = () => {
-    // 使用 reLaunch 确保主页能正确刷新并开始轮询
-    uni.reLaunch({ url: '/pages/checkin/teacher/index' })
-}
+  if (!teacherId || !classIds || classIds.length === 0) {
+     uni.showToast({ title: '参数缺失，请重新发起签到', icon: 'none' });
+     setTimeout(() => uni.reLaunch({ url: '/pages/checkin/teacher/index' }), 1500);
+     return;
+  }
+  
+  uni.showLoading({ title: '正在创建签到...' });
 
-// 【新增】开始轮询获取签到状态
+  try {
+    await checkinStore.createCheckin({
+      method: 'qr',
+      teacherId: String(teacherId),
+      courseId: courseId,
+      classIds: classIds,
+      code: null,
+    });
+    
+    uni.hideLoading();
+    uni.showToast({ title: '签到任务发起成功', icon: 'success' });
+    
+    // 如果创建成功，自动开始轮询
+    startPolling();
+  } catch (error) {
+    uni.hideLoading();
+    console.error('发起签到失败:', error);
+    uni.showToast({ title: '创建签到失败，请稍后重试', icon: 'none' });
+    setTimeout(() => {
+      uni.reLaunch({ url: '/pages/checkin/teacher/index' });
+    }, 1500);
+  }
+};
+
+
 const startPolling = () => {
-  stopPolling() // 先停止旧的，防止重复
-  checkinStore.fetchCheckinStatus() // 立即获取一次
-  timer.value = setInterval(() => {
+  stopPolling()
+  if (checkinStore.session.isActive && checkinStore.session.signTaskId) {
     checkinStore.fetchCheckinStatus()
-  }, 5000) // 每5秒一次
+    timer.value = setInterval(() => { checkinStore.fetchCheckinStatus(); }, 5000) as unknown as number;
+  }
 }
-
-// 【新增】停止轮询
 const stopPolling = () => {
-  if (timer.value) {
-    clearInterval(timer.value)
-    timer.value = null
-  }
+  if (timer.value) { clearInterval(timer.value); timer.value = null; }
 }
 
-// 【改造】onReady, 页面准备好时设置二维码
-onReady(() => {
-  // 从 store 中获取二维码内容
-  const qrCodeContent = checkinStore.session.code
-  if (checkinStore.session.isActive && qrCodeContent) {
-    qrVal.value = qrCodeContent
+onLoad((options: any) => {
+  // 检查是否有活跃签到，如果有，就直接从 store 恢复状态
+  if (checkinStore.session.isActive && checkinStore.session.method === 'qr') {
+      startPolling();
   } else {
-    // 如果 store 中没有签到信息，说明是异常进入，提示并返回
-    uni.showToast({ title: '签到信息无效', icon: 'none', duration: 1500, mask: true });
-    setTimeout(() => uni.navigateBack(), 1500);
+      // 否则，从配置 store 获取参数，发起新的签到
+      const { courseId, classIds, teacherId, method } = configStore.config;
+
+      if (teacherId === null || teacherId === undefined || classIds.length === 0 || method === null) {
+          uni.showToast({ title: '参数缺失，请重新发起签到', icon: 'none' });
+          setTimeout(() => uni.reLaunch({ url: '/pages/checkin/teacher/index' }), 1500);
+          return;
+      }
+      startQrCheckin();
+  }
+});
+
+onShow(() => {
+  // 页面显示时，如果已有活跃签到，则开启轮询
+  if (checkinStore.session.isActive && checkinStore.session.method === 'qr') {
+    startPolling();
   }
 })
 
-// 【新增】页面显示时开始轮询，隐藏时停止
-onShow(() => {
-    if (checkinStore.session.isActive) {
-        startPolling()
+onHide(() => { stopPolling(); })
+onUnmounted(() => { stopPolling(); })
+
+const endCheckinConfirm = () => {
+  uni.showModal({
+    title: '确认',
+    content: '确定要结束本次签到吗？',
+    success: (res) => {
+      if (res.confirm) {
+        uni.showLoading({ title: '正在结束...' });
+        checkinStore.endCheckin().finally(() => {
+          uni.hideLoading();
+          if (timer.value) { clearInterval(timer.value); timer.value = null; }
+          uni.redirectTo({ url: '/pages/checkin/teacher/index' });
+        });
+      }
     }
-})
-
-onHide(() => {
-    stopPolling()
-})
-
-// 【新增】组件卸载时也要确保清除定时器
-onUnmounted(() => {
-    stopPolling()
-})
-
+  });
+};
 </script>
 
-
 <style scoped>
-.teacher-container { 
-  min-height: 100vh; 
-  background-color: #f5f5f7; 
-}
-.content-wrapper { 
-  padding: 20rpx 30rpx; 
-  box-sizing: border-box; 
-}
-.teacher-card { 
-  width: 100%; 
-  background-color: #fff; 
-  border-radius: 20rpx; 
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08); 
-  padding: 40rpx; 
-  box-sizing: border-box; 
-  display: flex; 
-  flex-direction: column; 
-  align-items: center; 
-  border-top: 8rpx solid #7DB4D6; 
-}
-.header-content { 
-  text-align: center; 
-  width: 100%; 
-}
-.title { 
-  font-size: 48rpx; 
-  font-weight: 600; 
-}
-.qr-code-area { 
-  margin-top: 60rpx; 
+/* 样式保持不变 */
+.teacher-container { min-height: 100vh; background-color: #f5f5f7; }
+.content-wrapper { padding: 20rpx 30rpx; box-sizing: border-box; }
+.teacher-card { width: 100%; background-color: #fff; border-radius: 20rpx; box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08); padding: 40rpx; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; border-top: 8rpx solid #7DB4D6; }
+.header-content { text-align: center; width: 100%; }
+.title { font-size: 48rpx; font-weight: 600; }
+.qr-code-area {
+  margin-top: 60rpx;
   text-align: center;
-  /* 为 tki-qrcode 组件预留空间 */
   width: 400rpx;
   height: 400rpx;
   display: flex;
@@ -147,32 +164,45 @@ onUnmounted(() => {
   justify-content: center;
   align-items: center;
 }
-.qr-code-area .tip { 
-  display: block; 
-  margin-top: 20rpx; 
-  color: #999; 
-  font-size: 26rpx; 
+.qr-code-area .tip {
+  display: block;
+  margin-top: 20rpx;
+  color: #999;
+  font-size: 26rpx;
 }
-.status-preview { 
-  margin-top: 40rpx; 
-  background: #f5f5f7; 
-  padding: 15rpx 30rpx; 
-  border-radius: 30rpx; 
-  color: #666; 
-  font-size: 28rpx; 
+.status-preview {
+  margin-top: 40rpx;
+  background: #f5f5f7;
+  padding: 15rpx 30rpx;
+  border-radius: 30rpx;
+  color: #666;
+  font-size: 28rpx;
 }
-.update-button { 
-  width: 100%; 
-  height: 90rpx; 
-  line-height: 90rpx; 
-  background-color: #fff; 
-  color: #7DB4D6; 
-  border: 1px solid #7DB4D6; 
-  border-radius: 45rpx; 
-  margin-top: 60rpx; 
-  font-size: 32rpx; 
+.end-button {
+  width: 100%;
+  height: 90rpx;
+  line-height: 90rpx;
+  background-color: #e54d42;
+  color: #fff;
+  border-radius: 45rpx;
+  margin-top: 60rpx;
+  font-size: 34rpx;
+  box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.1);
+  transition: all 0.3s;
 }
-.update-button:active { 
-  background-color: #f0f8ff; 
+.end-button:active {
+  background-color: #c94038;
+}
+.loading-animation {
+  width: 80rpx;
+  height: 80rpx;
+  border: 8rpx solid rgba(0, 0, 0, 0.1);
+  border-left-color: #7DB4D6;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-top: 20rpx;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 </style>
