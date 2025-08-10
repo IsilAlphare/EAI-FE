@@ -12,16 +12,17 @@
         </view>
 
         <view v-if="checkinStore.session.isActive" class="checkin-active-view">
-          <view class="checkin-info-entry" @click="reEnterActiveSession">
+          <!-- <view class="checkin-info-entry" @click="reEnterActiveSession"> -->
+		  <view class="checkin-info-entry" >
             <view v-if="checkinStore.session.method === 'number'" class="number-display">
               <text class="entry-label">数字签到码</text>
               <text class="entry-value">{{ checkinStore.session.code }}</text>
             </view>
-            <view v-else class="qr-display">
+            <!-- <view v-else class="qr-display">
               <image src="/static/icon/qrcode.png" class="qr-icon"></image>
               <text class="entry-label">查看二维码</text>
-            </view>
-            <text class="arrow">></text>
+            </view> -->
+            <!-- <text class="arrow">></text> -->
           </view>
           
           <view class="countdown-display" v-if="checkinStore.remainingTime !== null">
@@ -316,7 +317,7 @@ const navigateToSetup = () => {
   const classIds = selectedClassIds.value.map(id => String(id));
   const teacherId = userStore.userInfo.pid;
   
-  // 【新增】获取签到时长
+  // 获取签到时长
   const timeInMinutes = selectedDurationIndex.value === 0 ? null : parseInt(checkinDurations.value[selectedDurationIndex.value], 10);
 
   const params = {
@@ -359,7 +360,7 @@ onLoad(() => {
 });
 
 onShow(() => {
-  checkinStore.loadSessionFromStorage();
+  checkinStore.teacherFetchActiveSession();
   const currentTeacherPid = userStore.userInfo.pid;
 
   if (checkinStore.session.isActive && checkinStore.session.signTaskId) {
@@ -394,7 +395,6 @@ const onBack = () => uni.navigateBack();
 </script>
 
 <style scoped>
-/* ... (CSS 样式部分保持不变) ... */
 .teacher-container { min-height: 100vh; background-color: #f5f5f7; }
 .content-wrapper { padding: 20rpx 30rpx; box-sizing: border-box; }
 .teacher-card { width: 100%; background-color: #fff; border-radius: 20rpx; box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08); padding: 40rpx; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; border-top: 8rpx solid #7DB4D6; }
@@ -413,8 +413,8 @@ const onBack = () => uni.navigateBack();
 .checkin-active-view { width: 100%; margin-top: 40rpx; display: flex; flex-direction: column; }
 .checkin-info-entry { background-color: #f0f8ff; border: 1px solid #d6e8f5; border-radius: 16rpx; padding: 30rpx; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background-color 0.2s; }
 .checkin-info-entry:active { background-color: #e6f2fa; }
-.entry-label { color: #555; font-size: 28rpx; }
-.entry-value { color: #007aff; font-size: 48rpx; font-weight: bold; letter-spacing: 8rpx; margin-top: 10rpx; display: block; }
+.entry-label { color: #555; font-size: 32rpx; display: flex; justify-content: center;}
+.entry-value { color: #007aff; font-size: 48rpx; font-weight: bold; letter-spacing: 8rpx; margin-top: 10rpx; display: block; text-align: center;}
 .number-display, .qr-display { flex: 1; }
 .qr-display { display: flex; align-items: center; gap: 20rpx; }
 .qr-icon { width: 60rpx; height: 60rpx; }

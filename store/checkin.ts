@@ -52,9 +52,12 @@ export const useCheckinStore = defineStore('checkin', () => {
 
   const checkedInCount = computed(() => session.value.checkedInStudents.length);
   const formattedRemainingTime = computed(() => {
-    if (remainingTime.value === null || remainingTime.value <= 0) {
+    if ( remainingTime.value <= 0) {
       return '签到已结束';
     }
+	if (remainingTime.value === null) {
+	  return '∞， 待教师手动结束';
+	}
     const minutes = Math.floor(remainingTime.value / 60);
     const seconds = remainingTime.value % 60;
     return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;

@@ -50,7 +50,7 @@
         <view class="description-section">
           <text class="product-name">EAI智能英语教学平台小助手内测版\n</text>
           <text class="description-text">
-            \n v0.4.0 线上版&二维码签到版 \n by XiaoYu LiuLuLin
+            \n v0.5.0 签到版 \n by XiaoYu LiuLuLin
           </text>
         </view>
 
@@ -257,165 +257,50 @@ const callLoginAPI = async (params) => {
 </script>
 
 <style scoped>
-/* 定义主题色变量，方便维护 */
-:root {
-  --theme-blue-light: #7DB4D6; /* 浅蓝色 */
-  --theme-blue-dark: #2E5F8A; /* 深蓝色 */
-  --theme-cyan-light: #A0D9E7; /* 浅青蓝色 */
-  --theme-white-translucent: rgba(255, 255, 255, 0.1); /* 极浅透明白 */
-}
 
+/* 全局容器应用新的静态渐变背景 */
 .welcome-container {
   min-height: 100vh;
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  /* 这是您指定的渐变背景 */
+  /* 方案一： 浅山青-淡粉 */
+  /* background-image: linear-gradient(-225deg, #E3FDF5 0%, #FFE6FA 100%); */
+  /* 方案二： 湖蓝绿-淡粉 */
+  /* background-image: linear-gradient(-225deg, #2CDBD5 0%, #FFE6FA 100%); */
+  /* 方案三： 浅嫩绿- 淡天蓝 -西瓜粉 */
+  /* background-image: linear-gradient(to top, #FFAFBD 0%,#D5DEE7 50%, #C9FFBF 100%); */
+  /* 方案四： 水湖蓝-淡紫-淡粉 */
+  /* background-image: linear-gradient(-225deg, #2cd8d5 0%,#c5c1ff 50%, #ffbac3 100%); */
+  background-image: linear-gradient(-225deg, #a8edea 0%, #FFE6FA 100%);
+  
 }
 
+/* 2. 隐藏原有的、现已不再需要的复杂背景层 */
+/* 为了不修改 template，我们在这里用 display:none 隐藏旧的背景元素，
+   而不是从 HTML 中删除它。
+*/
 .frosted-background {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1;
-  /* 基础磨砂效果，更明亮、更通透 */
-  backdrop-filter: blur(25rpx) saturate(200%) brightness(150%); /* 进一步降低模糊，增加饱和度和亮度 */
-  -webkit-backdrop-filter: blur(25rpx) saturate(200%) brightness(150%);
-  background-color: rgba(255, 255, 255, 0.08); /* 提升白色背景透明度，增加明亮度 */
+  display: none;
 }
 
-/* 主背景渐变 - 模拟远景山峦或广阔水面，边缘更清晰 */
-.main-gradient {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: 
-    radial-gradient(
-      ellipse 200% 80% at 50% 10%, /* 更扁平的椭圆，中心偏上，暗示山顶或天空 */
-      rgba(160, 217, 231, 0.45) 0%, /* 浅青蓝色，透明度提升 */
-      rgba(255, 255, 255, 0.35) 40%, /* 浅白色，透明度提升 */
-      transparent 100%
-    ),
-    linear-gradient(
-      to bottom,
-      rgba(160, 217, 231, 0.2) 0%, /* 浅青蓝色，模拟天空或远处水面 */
-      rgba(255, 255, 255, 0.1) 50%, /* 浅白色 */
-      transparent 100%
-    );
-  opacity: 1;
-  filter: blur(80rpx); /* 降低模糊度，让形态更明显 */
-  transform: scale(1.8); /* 适当缩小，让色块更集中 */
-  pointer-events: none;
-  animation: gradient-flow 60s infinite alternate ease-in-out; /* 动画更慢，更舒缓 */
-}
+/* 原有的 .main-gradient, .diffuse-layer, .glass-overlay,
+   以及它们的动画 @keyframes 都已失效，可以安全地从您的旧CSS中删除，
+   或者被上面这条 display:none 规则覆盖。
+*/
 
-@keyframes gradient-flow {
-  0% { transform: scale(1.8) translate(0%, 0%); }
-  25% { transform: scale(1.85) translate(-3%, 3%); }
-  50% { transform: scale(1.8) translate(0%, 0%); }
-  75% { transform: scale(1.85) translate(3%, -3%); }
-  100% { transform: scale(1.8) translate(0%, 0%); }
-}
 
-/* 弥散光斑层 - 模拟近处水流波纹或山丘，增加层次和流动感 */
-.diffuse-layer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  filter: blur(40rpx); /* 大幅降低模糊度，边缘更清晰 */
-  opacity: 0.7; /* 整体透明度提升，让色块更明显 */
-  pointer-events: none;
-}
+/* --- 元素样式调整 --- */
 
-.diffuse-blob {
-  position: absolute;
-  border-radius: 50%; /* 保持圆形，但尺寸扁平化来模拟波浪上的光斑 */
-  animation: blob-river-flow 45s infinite linear; /* 新动画，模拟河流的持续流动 */
-  will-change: transform;
-}
-
-/* 光斑颜色和大小调整，颜色凸显，模拟山川水流形态 */
-.blob-cyan-wave-1 {
-  background: rgba(160, 217, 231, 0.5); /* 浅青蓝色，透明度提升 */
-  width: 900rpx; 
-  height: 400rpx; /* 扁平化，模拟水面波纹或山丘底部 */
-  top: 15%;
-  left: -25%; 
-  animation-delay: 0s;
-}
-
-.blob-white-wave-1 {
-  background: rgba(255, 255, 255, 0.4); /* 浅白色，透明度提升 */
-  width: 1000rpx;
-  height: 450rpx;
-  top: 35%;
-  left: 10%;
-  animation-delay: 10s;
-}
-
-.blob-cyan-wave-2 {
-  background: rgba(160, 217, 231, 0.48); /* 浅青蓝色，透明度提升 */
-  width: 850rpx;
-  height: 380rpx;
-  top: 55%;
-  left: -15%;
-  animation-delay: 20s;
-}
-
-.blob-white-wave-2 {
-  background: rgba(255, 255, 255, 0.38); /* 浅白色，透明度提升 */
-  width: 950rpx;
-  height: 420rpx;
-  top: 70%;
-  left: 20%;
-  animation-delay: 30s;
-}
-
-.blob-cyan-wave-3 {
-  background: rgba(160, 217, 231, 0.4); /* 浅青蓝色，透明度提升 */
-  width: 700rpx;
-  height: 300rpx;
-  top: 85%;
-  left: -5%;
-  animation-delay: 40s;
-}
-
-@keyframes blob-river-flow {
-  0% { transform: translate(0, 0) scaleX(1) scaleY(1); }
-  25% { transform: translate(100rpx, -30rpx) scaleX(1.03) scaleY(0.97); } /* 更明显的横向和垂直位移 */
-  50% { transform: translate(200rpx, 0) scaleX(1) scaleY(1); }
-  75% { transform: translate(300rpx, 30rpx) scaleX(1.03) scaleY(0.97); }
-  100% { transform: translate(400rpx, 0) scaleX(1) scaleY(1); } /* 整体向右移动更多，模拟水流 */
-}
-
-/* 噪点纹理层已移除，保持干净 */
-
-/* 毛玻璃覆盖层 - 更轻柔，主要由 backdrop-filter 贡献效果 */
-.glass-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(255, 255, 255, 0.03); /* 略微增加透明度 */
-  backdrop-filter: blur(18rpx) saturate(120%) brightness(115%); /* 略微增加模糊，保持通透和明亮 */
-  -webkit-backdrop-filter: blur(18rpx) saturate(120%) brightness(115%);
-  pointer-events: none;
-}
-
-/* 主内容布局调整 - 保持不变 */
+/* 主内容布局保持不变 */
 .welcome-content {
   flex: 1;
   display: flex;
   flex-direction: column;
   position: relative;
-  z-index: 2;
+  z-index: 2; /* 保持 z-index 以防万一 */
   padding: 0 60rpx;
 }
 
@@ -427,7 +312,6 @@ const callLoginAPI = async (params) => {
   min-height: 0;
 }
 
-/* 品牌区域样式保持不变... */
 .brand-section {
   text-align: center;
   margin-bottom: 60rpx;
@@ -437,36 +321,34 @@ const callLoginAPI = async (params) => {
   margin-bottom: 40rpx;
 }
 
+/* 3. 为Logo和占位符应用“模拟玻璃”效果 */
+.brand-logo,
+.logo-placeholder {
+  /* 移除无效的 backdrop-filter，替换为半透明背景 */
+  background: rgba(255, 255, 255, 0.45);
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
+  border-radius: 20rpx;
+}
+
 .brand-logo {
   width: 200rpx;
   height: 160rpx;
-  border-radius: 20rpx;
-  box-shadow: 
-    0 8rpx 32rpx rgba(160, 217, 231, 0.2), /* 阴影颜色调整 */
-    0 2rpx 8rpx rgba(46, 95, 138, 0.1); 
-  backdrop-filter: blur(15rpx) saturate(130%); /* 配合背景调整 */
-  border: 1rpx solid rgba(255, 255, 255, 0.5); /* 边框更透明 */
 }
 
 .logo-placeholder {
   width: 200rpx;
   height: 160rpx;
-  background: rgba(255, 255, 255, 0.2); /* 更透明 */
-  border-radius: 20rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1rpx solid rgba(255, 255, 255, 0.5); /* 边框更透明 */
   margin: 0 auto;
-  backdrop-filter: blur(25rpx) saturate(150%); /* 配合背景调整 */
-  box-shadow: 
-    0 8rpx 32rpx rgba(160, 217, 231, 0.2),
-    inset 0 1rpx 2rpx rgba(255, 255, 255, 0.4);
 }
 
+/* 4. 调整文字颜色以适应新的浅色背景，确保可读性 */
 .placeholder-text {
   font-size: 20rpx;
-  color: #999;
+  color: #587169; /* 深色文字 */
   font-weight: 500;
   letter-spacing: 2rpx;
 }
@@ -493,10 +375,11 @@ const callLoginAPI = async (params) => {
   font-size: 32rpx;
   font-weight: 700;
   letter-spacing: 1rpx;
-  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.08); /* 阴影更淡 */
+  /* 在浅色背景上，文字阴影帮助不大，可以移除或减弱 */
+  text-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.05);
 }
 
-/* SEECODER字母配色 - 保持不变 */
+/* SEECODER字母配色保持不变，它们在浅色背景上足够清晰 */
 .letter-s { color: #F0AD4E; }
 .letter-e1 { color: #7DB4D6; }
 .letter-e2 { color: #5CB85C; }
@@ -506,7 +389,11 @@ const callLoginAPI = async (params) => {
 .letter-e3 { color: #5CB85C; }
 .letter-r { color: #2E5F8A; }
 
-/* 描述区域 - 保持不变 */
+.brand-nju {
+  color: #3D5C54; /* 使用深色保证对比度 */
+  font-weight: 500;
+}
+
 .description-section {
   text-align: center;
   margin-bottom: 60rpx;
@@ -514,8 +401,8 @@ const callLoginAPI = async (params) => {
 
 .product-name {
   font-size: 48rpx;
-  color: #666;
-  font-weight: 400;
+  color: #3D5C54; /* 深色 */
+  font-weight: 600; /* 加粗一点 */
   letter-spacing: 0.5rpx;
   line-height: 1.4;
   margin-bottom: 20rpx;
@@ -523,27 +410,24 @@ const callLoginAPI = async (params) => {
 
 .description-text {
   font-size: 26rpx;
-  color: #5a6c7d;
+  color: #587169; /* 次要文字，用稍浅的深色 */
   line-height: 1.6;
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: 0.5rpx;
 }
 
-/* 已登录状态 - 保持不变 */
 .logged-in-section {
   margin-bottom: 40rpx;
 }
 
+/* 5. 为用户信息卡片应用“模拟玻璃”效果 */
 .user-info {
-  background: rgba(255, 255, 255, 0.12); /* 更透明 */
+  /* 同样，移除 backdrop-filter */
+  background: rgba(255, 255, 255, 0.4);
   border-radius: 24rpx;
   padding: 40rpx 30rpx;
-  backdrop-filter: blur(50rpx) saturate(200%) brightness(140%); /* 配合背景调整 */
-  box-shadow: 
-    0 8rpx 32rpx rgba(160, 217, 231, 0.15),
-    0 2rpx 8rpx rgba(46, 95, 138, 0.08),
-    inset 0 1rpx 2rpx rgba(255, 255, 255, 0.4);
-  border: 1rpx solid rgba(255, 255, 255, 0.4); /* 边框更透明 */
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.7);
   text-align: center;
 }
 
@@ -555,7 +439,7 @@ const callLoginAPI = async (params) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(160, 217, 231, 0.15); /* 更透明 */
+  background: rgba(0, 0, 0, 0.05); /* 头像背景用微弱的暗色，避免和玻璃背景融在一起 */
   overflow: hidden;
 }
 
@@ -566,68 +450,64 @@ const callLoginAPI = async (params) => {
 
 .avatar-placeholder {
   font-size: 48rpx;
-  color: #7DB4D6;
+  color: #fff;
 }
 
 .welcome-text {
   display: block;
   font-size: 24rpx;
-  color: #999;
+  color: #587169; /* 深色 */
   margin-bottom: 8rpx;
 }
 
 .user-name {
   display: block;
   font-size: 32rpx;
-  color: #333;
-  font-weight: 500;
+  color: #3D5C54; /* 深色 */
+  font-weight: 600;
   margin-bottom: 12rpx;
 }
 
 .login-status {
-  display: block;
+  display: inline-block; /* 改为inline-block */
   font-size: 22rpx;
-  color: #7DB4D6;
-  background: rgba(160, 217, 231, 0.15); /* 更透明 */
+  color: #3D5C54;
+  background: rgba(255, 255, 255, 0.7); /* 更不透明的背景 */
   padding: 8rpx 16rpx;
   border-radius: 20rpx;
-  width: fit-content;
   margin: 0 auto;
 }
 
-/* 底部区域 - 固定在底部 - 保持不变 */
+/* 底部区域 */
 .bottom-section {
   padding: 40rpx 0 80rpx;
   margin-top: auto;
 }
 
+/* 6. 调整按钮样式以匹配新的设计风格 */
 .login-entry-btn,
 .enter-btn {
   width: 100%;
   height: 100rpx;
   border-radius: 50rpx;
-  background: linear-gradient(135deg, var(--theme-blue-light) 0%, var(--theme-blue-dark) 100%);
-  color: #fff;
+  /* 按钮也使用模拟玻璃效果，但更不透明以示可点击 */
+  background: rgba(255, 255, 255, 0.8);
+  color: #3D5C54; /* 深色文字 */
   font-size: 32rpx;
-  font-weight: 500;
+  font-weight: 600;
   border: none;
-  box-shadow: 
-    0 6rpx 24rpx rgba(160, 217, 231, 0.35), /* 阴影颜色调整 */
-    0 2rpx 8rpx rgba(46, 95, 138, 0.2); 
+  box-shadow: 0 6rpx 24rpx rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
   margin-bottom: 40rpx;
+  display:flex; /* 确保文字居中 */
+  align-items:center;
+  justify-content:center;
 }
 
 .login-entry-btn:active,
 .enter-btn:active {
-  transform: translateY(2rpx);
-  box-shadow: 0 4rpx 16rpx rgba(160, 217, 231, 0.45);
-}
-
-.enter-btn:disabled {
-  opacity: 0.5;
-  background: #ccc;
-  transform: none;
+  transform: translateY(2rpx) scale(0.98);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.12);
 }
 
 .enter-btn[loading] {
@@ -635,11 +515,9 @@ const callLoginAPI = async (params) => {
 }
 
 .btn-text {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  /* .login-entry-btn 已设置flex，此处的flex不再必要 */
   font-size: 32rpx;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 1rpx;
 }
 
@@ -649,29 +527,8 @@ const callLoginAPI = async (params) => {
 
 .footer-text {
   font-size: 24rpx;
-  color: #999;
-  font-weight: 300;
+  color: #587169; /* 深色 */
+  font-weight: 400; /* 调细一点 */
   letter-spacing: 2rpx;
-}
-
-/* 响应式调整 - 保持不变 */
-@media screen and (max-width: 350px) {
-  .welcome-content {
-    padding: 0 40rpx;
-  }
-  
-  .letter {
-    font-size: 28rpx;
-  }
-  
-  .brand-nju {
-    font-size: 24rpx;
-  }
-  
-  .brand-logo,
-  .logo-placeholder {
-    width: 180rpx;
-    height: 140rpx;
-  }
 }
 </style>

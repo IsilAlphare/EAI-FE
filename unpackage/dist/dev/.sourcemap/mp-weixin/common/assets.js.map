@@ -1,1 +1,1 @@
-{"version":3,"file":"assets.js","sources":["static/seecoderLogo.png","../../../../static/icon/qrcode.png"],"sourcesContent":["export default \"__VITE_ASSET__316116ea__\"","export default \"/static/icon/qrcode.png\""],"names":[],"mappings":";AAAA,MAAe,eAAA;ACAf,MAAe,aAAA;;;"}
+{"version":3,"file":"assets.js","sources":["static/seecoderLogo.png"],"sourcesContent":["export default \"__VITE_ASSET__316116ea__\""],"names":[],"mappings":";AAAA,MAAe,aAAA;;"}

@@ -178,12 +178,9 @@ const handleSmsLogin = async () => {
         smsCode: loginForm.value.smsCode
       }
     });
-    
-    // 这里的 resultData 就是Apifox中定义的 data 字段内容
-    // { token, userInfo, loginType }
+
     console.log('登录成功');
     
-    // 触发父组件的事件，将整个 resultData 传递过去
     emit('loginSuccess', resultData);
     
   } catch (error) {

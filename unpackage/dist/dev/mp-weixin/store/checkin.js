@@ -22,8 +22,11 @@ const useCheckinStore = common_vendor.defineStore("checkin", () => {
   const userStore = store_user.useUserStore();
   const checkedInCount = common_vendor.computed(() => session.value.checkedInStudents.length);
   const formattedRemainingTime = common_vendor.computed(() => {
-    if (remainingTime.value === null || remainingTime.value <= 0) {
+    if (remainingTime.value <= 0) {
       return "签到已结束";
+    }
+    if (remainingTime.value === null) {
+      return "∞， 待教师手动结束";
     }
     const minutes = Math.floor(remainingTime.value / 60);
     const seconds = remainingTime.value % 60;
@@ -57,7 +60,7 @@ const useCheckinStore = common_vendor.defineStore("checkin", () => {
   const fetchCheckinStatus = async () => {
     var _a;
     if (!session.value.isActive || !session.value.signTaskId) {
-      common_vendor.index.__f__("warn", "at store/checkin.ts:96", "【教师端】无活跃签到任务ID，跳过获取签到状态。");
+      common_vendor.index.__f__("warn", "at store/checkin.ts:99", "【教师端】无活跃签到任务ID，跳过获取签到状态。");
       return;
     }
     try {
@@ -76,11 +79,11 @@ const useCheckinStore = common_vendor.defineStore("checkin", () => {
         stopCountdown();
       }
       if (!session.value.isActive) {
-        common_vendor.index.__f__("log", "at store/checkin.ts:121", "【教师端】签到已结束或非活跃，重置前端状态。");
+        common_vendor.index.__f__("log", "at store/checkin.ts:124", "【教师端】签到已结束或非活跃，重置前端状态。");
         clearSession();
       }
     } catch (error) {
-      common_vendor.index.__f__("error", "at store/checkin.ts:125", "【教师端】获取签到状态 API 失败:", error);
+      common_vendor.index.__f__("error", "at store/checkin.ts:128", "【教师端】获取签到状态 API 失败:", error);
       if ((error == null ? void 0 : error.statusCode) === 404 || ((_a = error == null ? void 0 : error.message) == null ? void 0 : _a.includes("not found"))) {
         common_vendor.index.showToast({ title: "当前签到任务已不存在", icon: "none" });
         clearSession();
@@ -236,7 +239,7 @@ const useCheckinStore = common_vendor.defineStore("checkin", () => {
       }
       return Promise.resolve(latestTask);
     } catch (error) {
-      common_vendor.index.__f__("error", "at store/checkin.ts:335", "获取活跃签到失败:", error);
+      common_vendor.index.__f__("error", "at store/checkin.ts:338", "获取活跃签到失败:", error);
       clearSession();
       common_vendor.index.showToast({ title: "获取活跃签到失败", icon: "none" });
       return Promise.reject(error);
