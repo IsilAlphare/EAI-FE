@@ -95,11 +95,11 @@ const navigateTo = (url) => {
       }
     });
 
-  }else if (url === '/pages/record/index'){
-	  uni.showToast({
-	  	title: '页面开发中，敬请期待~🤓',
-	  	icon: 'none'
-	  })
+  // }else if (url === '/pages/record/index'){
+	 //  uni.showToast({
+	 //  	title: '页面开发中，敬请期待~🤓',
+	 //  	icon: 'none'
+	 //  })
   }else {
     // 对于其他非签到页面，保持原来的逻辑
     uni.navigateTo({

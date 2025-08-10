@@ -27,11 +27,6 @@ const _sfc_main = {
             });
           }
         });
-      } else if (url === "/pages/record/index") {
-        common_vendor.index.showToast({
-          title: "页面开发中，敬请期待~🤓",
-          icon: "none"
-        });
       } else {
         common_vendor.index.navigateTo({
           url,

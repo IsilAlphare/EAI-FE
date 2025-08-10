@@ -9,23 +9,16 @@ const NavBar = () => "../components/NavBar/NavBar.js";
 const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
   __name: "student",
   setup(__props) {
-    const navHeight = common_vendor.ref(88);
     const navBarRef = common_vendor.ref(null);
     const userStore = store_user.useUserStore();
     const loading = common_vendor.ref(false);
-    const studentRecords = common_vendor.ref([]);
+    const className = common_vendor.ref("");
+    common_vendor.ref([]);
+    const recordsWithStatus = common_vendor.ref([]);
+    const expandedRecordId = common_vendor.ref(null);
     common_vendor.onMounted(async () => {
-      var _a;
       await common_vendor.nextTick$1();
-      navHeight.value = ((_a = navBarRef.value) == null ? void 0 : _a.totalNavHeight.value) || 88;
-      common_vendor.watch(() => {
-        var _a2;
-        return (_a2 = navBarRef.value) == null ? void 0 : _a2.totalNavHeight.value;
-      }, (val) => {
-        if (val)
-          navHeight.value = val;
-      }, { immediate: true });
-      if (userStore.isLoggedIn && userStore.userInfo.role === 1) {
+      if (userStore.isLoggedIn && userStore.userInfo.role === "STUDENT") {
         loading.value = true;
         await fetchStudentRecords();
         loading.value = false;
@@ -33,28 +26,41 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
     });
     const fetchStudentRecords = async () => {
       const officialNumber = userStore.userInfo.officialNumber;
-      if (!officialNumber)
+      if (!officialNumber) {
+        common_vendor.index.showToast({ title: "学号缺失，请重新登录", icon: "none" });
         return;
+      }
       try {
         const studentClasses = await api_checkin.getClassByStudentApi(officialNumber);
-        if (!studentClasses || studentClasses.length === 0)
+        common_vendor.index.__f__("log", "at pages/record/student.vue:86", studentClasses);
+        if (!studentClasses || studentClasses.length === 0) {
+          common_vendor.index.showToast({ title: "未找到所在班级", icon: "none" });
           return;
-        const studentClassId = studentClasses[0].classId;
-        const className = studentClasses[0].className;
-        const tasks = await api_checkin.getClassCheckinDetailsApi(studentClassId);
-        const recordsWithStatus = [];
+        }
+        const studentClass = studentClasses[0];
+        const classId = studentClass.classId;
+        className.value = studentClass.className;
+        common_vendor.index.__f__("log", "at pages/record/student.vue:95", classId);
+        const tasks = await api_checkin.getClassCheckinDetailsApi(classId);
+        const records = [];
         for (const task of tasks) {
           const studentStatus = await api_checkin.getStudentStatusApi(task.id, officialNumber);
-          recordsWithStatus.push({
+          records.push({
             ...task,
-            className,
             studentSignStatus: studentStatus
           });
         }
-        studentRecords.value = recordsWithStatus;
+        recordsWithStatus.value = records.reverse();
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/record/student.vue:76", "获取学生签到记录失败:", error);
+        common_vendor.index.__f__("error", "at pages/record/student.vue:109", "获取学生签到记录失败:", error);
         common_vendor.index.showToast({ title: "获取记录失败", icon: "none" });
+      }
+    };
+    const toggleExpand = (recordId) => {
+      if (expandedRecordId.value === recordId) {
+        expandedRecordId.value = null;
+      } else {
+        expandedRecordId.value = recordId;
       }
     };
     const formatStatus = (status) => {
@@ -70,13 +76,13 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
       const statusMap = {
         SIGNED: "已签到",
         NOT_SIGNED: "未签到",
-        FINISHED: "已结束"
+        FINISHED: "未签到"
       };
       return statusMap[status] || "未知";
     };
     const formatTime = (time) => {
       if (!time)
-        return "不限";
+        return "进行中";
       const date = new Date(time);
       return date.toLocaleString();
     };
@@ -89,23 +95,33 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
           title: "学生签到记录",
           showBack: true
         }),
-        c: loading.value
-      }, loading.value ? {} : studentRecords.value.length > 0 ? {
-        e: common_vendor.f(studentRecords.value, (record, k0, i0) => {
-          return {
-            a: common_vendor.t(formatStudentStatus(record.studentSignStatus)),
-            b: common_vendor.n(record.studentSignStatus),
-            c: common_vendor.t(record.className),
-            d: common_vendor.t(record.signCode),
-            e: common_vendor.t(formatStatus(record.status)),
-            f: common_vendor.t(formatTime(record.createTime)),
-            g: common_vendor.t(formatTime(record.endTime)),
-            h: record.signTaskId
-          };
+        c: common_vendor.t(className.value || "加载中..."),
+        d: loading.value
+      }, loading.value ? {} : recordsWithStatus.value.length > 0 ? {
+        f: common_vendor.f(recordsWithStatus.value, (record, k0, i0) => {
+          return common_vendor.e({
+            a: common_vendor.t(record.id),
+            b: common_vendor.t(formatTime(record.createTime)),
+            c: common_vendor.t(formatStatus(record.status)),
+            d: common_vendor.n(record.status),
+            e: record.studentSignStatus
+          }, record.studentSignStatus ? {
+            f: common_vendor.t(formatStudentStatus(record.studentSignStatus)),
+            g: common_vendor.n(record.studentSignStatus)
+          } : {}, {
+            h: record.id === expandedRecordId.value ? 1 : "",
+            i: record.id === expandedRecordId.value
+          }, record.id === expandedRecordId.value ? {
+            j: common_vendor.t(record.signCode),
+            k: common_vendor.t(record.signType === "NUMBER" ? "数字签到" : "二维码签到"),
+            l: common_vendor.t(formatTime(record.endTime))
+          } : {}, {
+            m: record.id,
+            n: common_vendor.o(($event) => toggleExpand(record.id), record.id)
+          });
         })
       } : {}, {
-        d: studentRecords.value.length > 0,
-        f: navHeight.value + "px"
+        e: recordsWithStatus.value.length > 0
       });
     };
   }
