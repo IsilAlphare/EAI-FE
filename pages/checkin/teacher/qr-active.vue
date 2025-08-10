@@ -75,9 +75,6 @@ const createQrCheckin = async () => {
   }
   
   try {
-    // 假设在你的原始逻辑中，qr-active页面只会由teacher/index页面的createCheckin方法触发，
-    // 因此这里不再重新调用createCheckin。
-    // 如果你需要在qr-active页面重新发起请求，请告诉我。
     
     // 我们在这里检查store中是否已经有了签到任务ID和code
     if (checkinStore.session.isActive && checkinStore.session.method === 'qr') {
@@ -85,9 +82,7 @@ const createQrCheckin = async () => {
        startPolling();
        isCreating.value = false;
     } else {
-      // 否则，说明是从teacher/index页面新跳转过来的，但状态还没更新
-      // 此时我们等待teacher/index发起的createCheckin调用结束，并获取状态
-      // 由于我们无法直接在这里等待，我们采用轮询的方式来检查状态是否已更新
+
       let checkCount = 0;
       const interval = setInterval(() => {
         if (checkinStore.session.isActive && checkinStore.session.method === 'qr') {

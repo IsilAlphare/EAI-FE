@@ -27,6 +27,11 @@ const _sfc_main = {
             });
           }
         });
+      } else if (url === "/pages/record/index") {
+        common_vendor.index.showToast({
+          title: "页面开发中，敬请期待~🤓",
+          icon: "none"
+        });
       } else {
         common_vendor.index.navigateTo({
           url,
@@ -41,11 +46,11 @@ const _sfc_main = {
     };
     const openAboutModal = () => {
       aboutModalVisible.value = true;
-      common_vendor.index.__f__("log", "at pages/index/index.vue:115", "点击");
-      common_vendor.index.__f__("log", "at pages/index/index.vue:116", aboutModalVisible.value);
+      common_vendor.index.__f__("log", "at pages/index/index.vue:120", "点击");
+      common_vendor.index.__f__("log", "at pages/index/index.vue:121", aboutModalVisible.value);
     };
     const onAboutModalClose = () => {
-      common_vendor.index.__f__("log", "at pages/index/index.vue:121", "关于我们弹窗已关闭");
+      common_vendor.index.__f__("log", "at pages/index/index.vue:126", "关于我们弹窗已关闭");
     };
     const userStore = store_user.useUserStore();
     const avatarConfig = common_vendor.computed(() => {

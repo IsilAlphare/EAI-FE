@@ -89,6 +89,7 @@ interface SubmitCheckinRequest {
 
 }
 
+
 // --- API 接口封装 ---
 
 export const createCheckinApi = (data: CreateCheckinRequest): Promise<CreateCheckinResponse> => {
@@ -164,3 +165,13 @@ export const getAllTeacherCheckinTasksApi = (teacherId: string | number): Promis
         params: { teacherId }
     });
 };
+
+// 获取学生个人签到状态
+export const getStudentStatusApi = (signTaskId: string | number, officialNumber: string | number): Promise<string> => {
+    return request<string>({
+        url: `/sign/status/student/${signTaskId}`,
+        method: 'GET',
+        params: { officialNumber }
+    });
+};
+

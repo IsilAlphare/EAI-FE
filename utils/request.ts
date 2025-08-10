@@ -1,9 +1,9 @@
 // utils/request.ts
 import { useUserStore } from '@/store/user'
 
-// const baseURL = 'http://localhost:8888/api'; // 本地开发
-const baseURL = 'http://8.130.28.19:8060/api'; // 正式环境
-
+const baseURL = 'http://localhost:8888/api'; // 本地开发
+// const baseURL = 'http://8.130.28.19:8060/api'; // 正式环境
+// const baseURL = 'https://eai-wx.seec.seecoder.cn/api';// 正式环境
 // 不需要认证的接口路径列表
 const noAuthUrls = [
   '/login',       // 登录接口

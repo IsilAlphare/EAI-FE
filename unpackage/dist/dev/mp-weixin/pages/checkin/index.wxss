@@ -159,3 +159,25 @@
   background-color: #ccc;
   color: #666;
 }
+/* 倒计时样式 */
+.countdown-display-student.data-v-1410bd6b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  padding: 20rpx;
+  background-color: #eaf7ea;
+  border-radius: 16rpx;
+  margin-top: 30rpx;
+  border: 1rpx solid #5CB85C;
+}
+.countdown-label.data-v-1410bd6b {
+  font-size: 28rpx;
+  color: #555;
+}
+.countdown-value.data-v-1410bd6b {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #5CB85C;
+  font-family: 'Courier New', Courier, monospace;
+}

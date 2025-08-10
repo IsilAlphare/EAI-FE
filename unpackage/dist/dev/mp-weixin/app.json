@@ -10,7 +10,9 @@
     "pages/checkin/teacher/number-setup",
     "pages/checkin/teacher/qr-active",
     "pages/checkin/teacher/select-class",
-    "pages/record/index"
+    "pages/record/index",
+    "pages/record/teacher",
+    "pages/record/student"
   ],
   "window": {
     "navigationBarTextStyle": "black",

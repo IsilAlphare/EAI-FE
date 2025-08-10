@@ -57,6 +57,7 @@ const useCheckinStore = common_vendor.defineStore("checkin", () => {
   const fetchCheckinStatus = async () => {
     var _a;
     if (!session.value.isActive || !session.value.signTaskId) {
+      common_vendor.index.__f__("warn", "at store/checkin.ts:96", "【教师端】无活跃签到任务ID，跳过获取签到状态。");
       return;
     }
     try {
@@ -75,9 +76,11 @@ const useCheckinStore = common_vendor.defineStore("checkin", () => {
         stopCountdown();
       }
       if (!session.value.isActive) {
+        common_vendor.index.__f__("log", "at store/checkin.ts:121", "【教师端】签到已结束或非活跃，重置前端状态。");
         clearSession();
       }
     } catch (error) {
+      common_vendor.index.__f__("error", "at store/checkin.ts:125", "【教师端】获取签到状态 API 失败:", error);
       if ((error == null ? void 0 : error.statusCode) === 404 || ((_a = error == null ? void 0 : error.message) == null ? void 0 : _a.includes("not found"))) {
         common_vendor.index.showToast({ title: "当前签到任务已不存在", icon: "none" });
         clearSession();
@@ -204,43 +207,36 @@ const useCheckinStore = common_vendor.defineStore("checkin", () => {
       return;
     }
     try {
-      const records = await api_checkin.getActiveCheckinApi({ officialNumber: studentOfficialNumber });
-      const latestRecord = records[records.length - 1];
-      if (!latestRecord || latestRecord.signStatus.toUpperCase() !== "NOT_SIGNED") {
-        clearSession();
-        return;
-      }
-      const signTaskId = latestRecord.signTaskId;
       const studentClasses = await api_checkin.getClassByStudentApi(studentOfficialNumber);
-      const studentClass = studentClasses.find((cls) => String(cls.classId) === String(latestRecord.classId));
-      if (!studentClass) {
+      if (!studentClasses || studentClasses.length === 0) {
         clearSession();
         return;
       }
-      const studentClassId = studentClass.classId;
+      const studentClassId = studentClasses[0].classId;
       const tasks = await api_checkin.getClassCheckinDetailsApi(studentClassId);
-      const activeTask = tasks.find((t) => String(t.id) === String(signTaskId) && t.status.toUpperCase() === "PROCESSING");
-      if (!activeTask) {
+      if (!tasks || tasks.length === 0) {
         clearSession();
         return;
       }
-      const isActiveStatus = ["NOT_START", "PROCESSING"];
-      session.value.isActive = isActiveStatus.includes(activeTask.status.toUpperCase());
+      const latestTask = tasks.sort((a, b) => new Date(b.createTime).getTime() - new Date(a.createTime).getTime())[0];
+      const isTaskActive = latestTask && ["NOT_START", "PROCESSING"].includes(latestTask.status.toUpperCase());
+      session.value.isActive = isTaskActive;
       if (session.value.isActive) {
-        session.value.signTaskId = signTaskId;
-        const isNumberCheckin = activeTask.signType && activeTask.signType.toUpperCase() === "NUMBER";
-        session.value.method = isNumberCheckin ? "number" : "qr";
-        session.value.code = activeTask.signCode;
-        session.value.endTime = activeTask.endTime;
+        session.value.signTaskId = latestTask.id;
+        session.value.method = latestTask.signType.toLowerCase();
+        session.value.code = latestTask.signCode;
+        session.value.endTime = latestTask.endTime;
+        const studentStatus = await api_checkin.getStudentStatusApi(session.value.signTaskId, studentOfficialNumber);
+        studentHasCheckedIn.value = studentStatus.toUpperCase() === "SIGNED";
         if (session.value.endTime) {
           startCountdown();
         }
       } else {
         clearSession();
       }
-      studentHasCheckedIn.value = latestRecord.signStatus.toUpperCase() === "SIGNED";
-      return Promise.resolve(activeTask);
+      return Promise.resolve(latestTask);
     } catch (error) {
+      common_vendor.index.__f__("error", "at store/checkin.ts:335", "获取活跃签到失败:", error);
       clearSession();
       common_vendor.index.showToast({ title: "获取活跃签到失败", icon: "none" });
       return Promise.reject(error);

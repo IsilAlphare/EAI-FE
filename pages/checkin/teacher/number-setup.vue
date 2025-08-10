@@ -19,7 +19,7 @@
               :ref="el => inputRefs[index] = el"
             />
           </view>
-          <button class="random-button" style="color: firebrick;">重要：mock测试时请固定输入 2025</button>
+          <!-- <button class="random-button" style="color: firebrick;">重要：mock测试时请固定输入 2025</button> -->
           <button class="random-button" @click="generateRandomCode">随机生成</button>
         </view>
         <button class="start-button" :disabled="!isCodeValid || isCreatingCheckin" @click="startNumberCheckin">开始签到</button>

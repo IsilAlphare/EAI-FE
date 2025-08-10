@@ -1,1 +1,1 @@
-<view> 我的签到记录（待开发） </view>
+<view class="container data-v-f8f36ab1"><nav-bar wx:if="{{a}}" class="data-v-f8f36ab1" u-i="f8f36ab1-0" bind:__l="__l" u-p="{{a}}"/><view class="content data-v-f8f36ab1"><text class="loading-text data-v-f8f36ab1">正在加载...</text></view></view>

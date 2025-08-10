@@ -18,13 +18,7 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
         return;
       }
       common_vendor.index.showLoading({ title: "正在获取签到状态..." });
-      checkinStore.studentFetchActiveSession().then((res) => {
-        if (!res.isActive) {
-          checkinStore.setStudentCheckedIn(false);
-        }
-      }).catch(() => {
-        checkinStore.setStudentCheckedIn(false);
-      }).finally(() => {
+      checkinStore.studentFetchActiveSession().finally(() => {
         common_vendor.index.hideLoading();
       });
     });
@@ -45,10 +39,10 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
     const isStudentCodeValid = common_vendor.computed(() => studentCode.value.every((c) => c !== "" && !isNaN(c)));
     const studentGreeting = common_vendor.computed(() => {
       if (checkinStore.studentHasCheckedIn)
-        return "你已成功签到，表现不错！👍";
+        return "你已成功签到，真棒捏！ヽ(ﾟ∀ﾟ)ﾒ(ﾟ∀ﾟ)ﾉ ";
       if (!checkinStore.session.isActive)
-        return "签到还未开始，请稍作等待。";
-      return `${userStore.userInfo.name || "同学"}, 签到开始啦～`;
+        return "签到还未开始，请稍作等待... (｀・ω・´)";
+      return `${userStore.userInfo.name || "同学 m9(`Д´) "}, 签到开始啦～ `;
     });
     const studentButtonText = common_vendor.computed(() => {
       if (checkinStore.studentHasCheckedIn)
@@ -138,25 +132,29 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
       }, studentView.value === "main" ? common_vendor.e({
         f: common_vendor.t(studentGreeting.value),
         g: common_vendor.t(formattedCurrentTime.value),
-        h: common_vendor.t(studentButtonText.value),
-        i: !common_vendor.unref(checkinStore).session.isActive || common_vendor.unref(checkinStore).studentHasCheckedIn,
-        j: common_vendor.o(studentAction),
-        k: common_vendor.unref(checkinStore).studentHasCheckedIn
+        h: common_vendor.unref(checkinStore).session.isActive && common_vendor.unref(checkinStore).remainingTime !== null
+      }, common_vendor.unref(checkinStore).session.isActive && common_vendor.unref(checkinStore).remainingTime !== null ? {
+        i: common_vendor.t(common_vendor.unref(checkinStore).formattedRemainingTime)
+      } : {}, {
+        j: common_vendor.t(studentButtonText.value),
+        k: !common_vendor.unref(checkinStore).session.isActive || common_vendor.unref(checkinStore).studentHasCheckedIn,
+        l: common_vendor.o(studentAction),
+        m: common_vendor.unref(checkinStore).studentHasCheckedIn
       }, common_vendor.unref(checkinStore).studentHasCheckedIn ? {} : !common_vendor.unref(checkinStore).session.isActive ? {} : {}, {
-        l: !common_vendor.unref(checkinStore).session.isActive
+        n: !common_vendor.unref(checkinStore).session.isActive
       }) : studentView.value === "numberInput" ? {
-        n: common_vendor.f(studentCode.value, (item, index, i0) => {
+        p: common_vendor.f(studentCode.value, (item, index, i0) => {
           return {
             a: index,
             b: studentCode.value[index],
             c: common_vendor.o(($event) => studentCode.value[index] = $event.detail.value, index)
           };
         }),
-        o: !isStudentCodeValid.value,
-        p: common_vendor.o(submitNumberCode)
+        q: !isStudentCodeValid.value,
+        r: common_vendor.o(submitNumberCode)
       } : {}, {
-        m: studentView.value === "numberInput",
-        q: common_vendor.s(contentWrapperStyle.value)
+        o: studentView.value === "numberInput",
+        s: common_vendor.s(contentWrapperStyle.value)
       }) : {});
     };
   }

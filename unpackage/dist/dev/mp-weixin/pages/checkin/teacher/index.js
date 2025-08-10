@@ -85,7 +85,7 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
     const checkinDurations = common_vendor.ref(["不限时长", "5分钟", "10分钟", "15分钟", "20分钟", "30分钟"]);
     const selectedDurationIndex = common_vendor.ref(0);
     const checkinMethods = common_vendor.ref(["二维码签到", "数字签到"]);
-    const selectedMethodIndex = common_vendor.ref(0);
+    const selectedMethodIndex = common_vendor.ref(1);
     const isNavigating = common_vendor.ref(false);
     const isClassSelected = (classId) => {
       return selectedClassIds.value.includes(classId);
@@ -105,7 +105,7 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
         const fetchedCourses = await api_courseClass.getAllCoursesForTeacherApi(String(teacherPid));
         courses.value = fetchedCourses;
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/checkin/teacher/index.vue:240", "获取教师课程失败:", error);
+        common_vendor.index.__f__("error", "at pages/checkin/teacher/index.vue:238", "获取教师课程失败:", error);
         common_vendor.index.showToast({ title: "获取课程失败，请稍后重试", icon: "none" });
       } finally {
         loadingCourses.value = false;
@@ -123,7 +123,7 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
             const classes = await api_courseClass.getClassesByCourseIdApi(course.courseId);
             selectedCourseClasses.value = classes;
           } catch (error) {
-            common_vendor.index.__f__("error", "at pages/checkin/teacher/index.vue:260", "获取班级列表失败:", error);
+            common_vendor.index.__f__("error", "at pages/checkin/teacher/index.vue:258", "获取班级列表失败:", error);
             selectedCourseClasses.value = [];
             common_vendor.index.showToast({ title: "获取班级失败，请稍后重试", icon: "none" });
           } finally {
@@ -157,13 +157,6 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
     const onDurationChange = (e) => {
       selectedDurationIndex.value = parseInt(e.detail.value, 10);
     };
-    const onMethodChange = (index) => {
-      if (index === 0) {
-        common_vendor.index.showToast({ title: "二维码签到暂时无法使用", icon: "none" });
-        return;
-      }
-      selectedMethodIndex.value = index;
-    };
     const navigateToSetup = () => {
       if (!isFormValid.value) {
         common_vendor.index.showToast({ title: "请选择班级和签到方式", icon: "none" });
@@ -184,8 +177,8 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
         time: timeInMinutes
       };
       const targetUrl = methodType === "number" ? `/pages/checkin/teacher/number-setup?courseId=${params.courseId}&classIds=${params.classIds}&teacherId=${params.teacherId}&time=${params.time}&method=${params.method}` : `/pages/checkin/teacher/qr-active?courseId=${params.courseId}&classIds=${params.classIds}&teacherId=${params.teacherId}&time=${params.time}&method=${params.method}`;
-      common_vendor.index.__f__("log", "at pages/checkin/teacher/index.vue:335", "【前端】准备跳转的URL:", targetUrl);
-      common_vendor.index.__f__("log", "at pages/checkin/teacher/index.vue:336", "【前端】传递的参数对象:", params);
+      common_vendor.index.__f__("log", "at pages/checkin/teacher/index.vue:333", "【前端】准备跳转的URL:", targetUrl);
+      common_vendor.index.__f__("log", "at pages/checkin/teacher/index.vue:334", "【前端】传递的参数对象:", params);
       common_vendor.index.navigateTo({
         url: targetUrl,
         success: () => {
@@ -193,7 +186,7 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
           isNavigating.value = false;
         },
         fail: (err) => {
-          common_vendor.index.__f__("error", "at pages/checkin/teacher/index.vue:345", "跳转失败:", err);
+          common_vendor.index.__f__("error", "at pages/checkin/teacher/index.vue:343", "跳转失败:", err);
           common_vendor.index.hideLoading();
           isNavigating.value = false;
           common_vendor.index.showToast({ title: "跳转失败，请稍后重试", icon: "none" });
@@ -284,36 +277,25 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
       } : {}, {
         q: common_vendor.o(endCheckinConfirm)
       }) : common_vendor.e({
-        r: common_vendor.f(checkinMethods.value, (method, index, i0) => {
-          return {
-            a: common_vendor.t(method),
-            b: index,
-            c: common_vendor.n({
-              "active": selectedMethodIndex.value === index,
-              "disabled": index === 0
-            }),
-            d: common_vendor.o(($event) => onMethodChange(index), index)
-          };
-        }),
-        s: loadingCourses.value
+        r: loadingCourses.value
       }, loadingCourses.value ? {} : courses.value.length === 0 && !loadingCourses.value ? {} : {
-        v: common_vendor.t(selectedCourse.value ? selectedCourse.value.courseName : "请选择课程")
+        t: common_vendor.t(selectedCourse.value ? selectedCourse.value.courseName : "请选择课程")
       }, {
-        t: courses.value.length === 0 && !loadingCourses.value,
-        w: common_vendor.o(onCourseChange),
-        x: selectedCourseIndex.value,
-        y: courses.value,
-        z: loadingCourses.value,
-        A: courses.value.length === 0 && !loadingCourses.value
+        s: courses.value.length === 0 && !loadingCourses.value,
+        v: common_vendor.o(onCourseChange),
+        w: selectedCourseIndex.value,
+        x: courses.value,
+        y: loadingCourses.value,
+        z: courses.value.length === 0 && !loadingCourses.value
       }, courses.value.length === 0 && !loadingCourses.value ? {} : {}, {
-        B: selectedCourse.value || courses.value.length === 0
+        A: selectedCourse.value || courses.value.length === 0
       }, selectedCourse.value || courses.value.length === 0 ? common_vendor.e({
-        C: loadingClasses.value
+        B: loadingClasses.value
       }, loadingClasses.value ? {} : {}, {
-        D: selectedCourseClasses.value.length === 0 && selectedCourse.value || courses.value.length > 0 && selectedCourseClasses.value.length === 0
+        C: selectedCourseClasses.value.length === 0 && selectedCourse.value || courses.value.length > 0 && selectedCourseClasses.value.length === 0
       }, selectedCourseClasses.value.length === 0 && selectedCourse.value || courses.value.length > 0 && selectedCourseClasses.value.length === 0 ? {} : courses.value.length === 0 && !loadingCourses.value ? {} : {}, {
-        E: courses.value.length === 0 && !loadingCourses.value,
-        F: common_vendor.f(selectedCourseClasses.value, (cls, k0, i0) => {
+        D: courses.value.length === 0 && !loadingCourses.value,
+        E: common_vendor.f(selectedCourseClasses.value, (cls, k0, i0) => {
           return {
             a: common_vendor.t(cls.className),
             b: cls.classId,
@@ -323,19 +305,19 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
             d: common_vendor.o(($event) => toggleClassSelection(cls.classId), cls.classId)
           };
         }),
-        G: selectedClassIds.value.length > 0
+        F: selectedClassIds.value.length > 0
       }, selectedClassIds.value.length > 0 ? {
-        H: common_vendor.t(selectedClassNames.value.join(", "))
+        G: common_vendor.t(selectedClassNames.value.join(", "))
       } : {}) : {}, {
-        I: common_vendor.t(checkinDurations.value[selectedDurationIndex.value]),
-        J: common_vendor.o(onDurationChange),
-        K: selectedDurationIndex.value,
-        L: checkinDurations.value,
-        M: common_vendor.t(isNavigating.value ? "准备跳转..." : "确定开始签到"),
-        N: !isFormValid.value || isNavigating.value,
-        O: common_vendor.o(navigateToSetup)
+        H: common_vendor.t(checkinDurations.value[selectedDurationIndex.value]),
+        I: common_vendor.o(onDurationChange),
+        J: selectedDurationIndex.value,
+        K: checkinDurations.value,
+        L: common_vendor.t(isNavigating.value ? "准备跳转..." : "确定开始签到"),
+        M: !isFormValid.value || isNavigating.value,
+        N: common_vendor.o(navigateToSetup)
       }), {
-        P: common_vendor.s(contentWrapperStyle.value)
+        O: common_vendor.s(contentWrapperStyle.value)
       });
     };
   }

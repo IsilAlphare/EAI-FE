@@ -1,7 +1,7 @@
 "use strict";
 const common_vendor = require("../common/vendor.js");
 const store_user = require("../store/user.js");
-const baseURL = "http://8.130.28.19:8060/api";
+const baseURL = "http://localhost:8888/api";
 const noAuthUrls = [
   "/login",
   // 登录接口

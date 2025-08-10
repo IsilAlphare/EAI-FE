@@ -114,7 +114,9 @@
   gap: 20rpx;
 }
 .method-button.data-v-1908beae {
-  flex: 1;
+  /* flex: 1; */
+  justify-content: center;
+  width: 80vw;
   padding: 25rpx;
   border: 1rpx solid #dcdcdc;
   border-radius: 12rpx;

@@ -15,6 +15,8 @@ if (!Math) {
   "./pages/checkin/teacher/qr-active.js";
   "./pages/checkin/teacher/select-class.js";
   "./pages/record/index.js";
+  "./pages/record/teacher.js";
+  "./pages/record/student.js";
 }
 const _sfc_main = {
   __name: "App",

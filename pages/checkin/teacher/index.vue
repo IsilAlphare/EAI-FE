@@ -54,12 +54,10 @@
             <text class="item-label">签到方式 <text class="required-star">*</text></text>
             <view class="method-buttons">
               <button
-                v-for="(method, index) in checkinMethods"
-                :key="index"
-                :class="['method-button', { 'active': selectedMethodIndex === index, 'disabled': index === 0 }]"
-                @click="onMethodChange(index)"
+                class="method-button active"
+                disabled
               >
-                {{ method }}
+                数字签到
               </button>
             </view>
           </view>
@@ -209,7 +207,7 @@ const checkinDurations = ref<string[]>(['不限时长', '5分钟', '10分钟', '
 const selectedDurationIndex = ref<number>(0);
 
 const checkinMethods = ref<string[]>(['二维码签到', '数字签到']);
-const selectedMethodIndex = ref<number>(0);
+const selectedMethodIndex = ref<number>(1);
 
 const isNavigating = ref(false);
 
@@ -481,7 +479,9 @@ const onBack = () => uni.navigateBack();
   gap: 20rpx;
 }
 .method-button {
-  flex: 1;
+  /* flex: 1; */
+  justify-content: center;
+  width: 80vw;
   padding: 25rpx;
   border: 1rpx solid #dcdcdc;
   border-radius: 12rpx;

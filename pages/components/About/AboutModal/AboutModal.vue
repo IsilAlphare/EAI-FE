@@ -23,8 +23,10 @@
         <!-- 平台介绍 -->
         <view class="intro-section">
           <view class="intro-card">
+			  😎<br>
             <text class="intro-text">
-              我们是南京大学软件学院刘钦老师SEECODER组旗下的EAI小组，负责EAI智能英语教学平台的开发和维护。
+              我们是南京大学软件学院刘钦老师SEECODER实验室的EAI小组，
+			  负责EAI智能英语教学平台的开发和维护。
             </text>
           </view>
         </view>
@@ -74,7 +76,7 @@
 			  <view class="timeline-dot"></view>
 			  <view class="timeline-content">
 			    <view class="timeline-date">2025年7~8月</view>
-			    <text class="timeline-text">2024级研究生肖羽&2025级研究生刘璐霖开发了初版小程序</text>
+			    <text class="timeline-text">2024级研究生肖羽 & 2025级研究生刘璐霖开发了初版小程序</text>
 			  </view>
 			</view>
           </view>
@@ -83,8 +85,12 @@
           <view class="current-status">
             <view class="status-icon">👥</view>
             <text class="status-text">目前，本平台由EAI组2024级和2025级全体成员共同开发维护</text>
-			<text class="status-text">小程序由肖羽（前端）、刘璐霖（后端）进行开发和维护</text>
           </view>
+		  
+		  <view class="current-status">
+		    <view class="status-icon">💻</view>
+		  	<text class="status-text">小程序由 肖羽（前端）、刘璐霖（后端）进行开发和维护</text>
+		  </view>
         </view>
         
         <!-- 教师介绍 -->
@@ -95,7 +101,7 @@
           </view>
           <view class="teacher-card" @tap="copyTeacherLink">
             <view class="teacher-info">
-              <text class="teacher-name">刘钦老师</text>
+              <text class="teacher-name">刘钦</text>
               <text class="teacher-link">https://software.nju.edu.cn//qinliu/index.html</text>
             </view>
             <view class="link-icon">🔗</view>
@@ -143,7 +149,7 @@
 			    <text class="grade-title">特别鸣谢：SEECODER平台组</text>
 			  </view>
 			  <view class="member-list">
-			    <text class="member-item">张翼</text>
+			    <text class="member-item">张翼、胡书毓</text>
 			  </view>
 			</view>
           </view>

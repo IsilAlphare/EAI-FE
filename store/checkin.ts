@@ -12,6 +12,7 @@ import {
   CreateCheckinResponse,
   getClassByStudentApi,
   getAllTeacherCheckinTasksApi,
+  getStudentStatusApi,
 } from '@/api/checkin';
 
 interface SessionState {
@@ -87,8 +88,12 @@ export const useCheckinStore = defineStore('checkin', () => {
     }
   };
 
+  /**
+   * 【教师端】获取签到状态（轮询用）
+   */
   const fetchCheckinStatus = async () => {
     if (!session.value.isActive || !session.value.signTaskId) {
+      console.warn('【教师端】无活跃签到任务ID，跳过获取签到状态。');
       return;
     }
     try {
@@ -113,9 +118,11 @@ export const useCheckinStore = defineStore('checkin', () => {
       }
 
       if (!session.value.isActive) {
+        console.log('【教师端】签到已结束或非活跃，重置前端状态。');
         clearSession();
       }
     } catch (error: any) {
+      console.error('【教师端】获取签到状态 API 失败:', error);
       if (error?.statusCode === 404 || error?.message?.includes('not found')) {
         uni.showToast({ title: '当前签到任务已不存在', icon: 'none' });
         clearSession();
@@ -125,6 +132,9 @@ export const useCheckinStore = defineStore('checkin', () => {
     }
   };
 
+  /**
+   * 【教师端】创建签到任务
+   */
   const createCheckin = async (payload: {
     method: 'qr' | 'number';
     code?: string | null;
@@ -195,6 +205,9 @@ export const useCheckinStore = defineStore('checkin', () => {
     }
   };
 
+  /**
+   * 【教师端】结束签到
+   */
   const endCheckin = async () => {
     if (!session.value.signTaskId || !session.value.teacherId) {
       uni.showToast({ title: '无活跃签到任务可结束或教师ID缺失', icon: 'none' });
@@ -213,6 +226,9 @@ export const useCheckinStore = defineStore('checkin', () => {
     }
   };
   
+  /**
+   * 【教师端】在页面加载时获取活跃签到任务
+   */
   const teacherFetchActiveSession = async () => {
     const hasLoaded = loadSessionFromStorage();
     if (hasLoaded && session.value.isActive) {
@@ -262,6 +278,9 @@ export const useCheckinStore = defineStore('checkin', () => {
     }
   };
 
+  /**
+   * 【学生端】获取活跃签到任务
+   */
   const studentFetchActiveSession = async () => {
     const studentOfficialNumber = userStore.userInfo.officialNumber;
     
@@ -270,53 +289,60 @@ export const useCheckinStore = defineStore('checkin', () => {
         return;
     }
     try {
-      const records = await getActiveCheckinApi({officialNumber: studentOfficialNumber});
-      const latestRecord = records[records.length - 1];
-      if (!latestRecord || latestRecord.signStatus.toUpperCase() !== 'NOT_SIGNED') {
+          // 1. 获取学生所在的班级ID
+          const studentClasses = await getClassByStudentApi(studentOfficialNumber);
+          if (!studentClasses || studentClasses.length === 0) {
+              clearSession();
+              return;
+          }
+          // 学生只在一个班级，所以直接取第一项
+          const studentClassId = studentClasses[0].classId;
+    
+          // 2. 获取该班级的所有签到任务
+          const tasks = await getClassCheckinDetailsApi(studentClassId);
+          if (!tasks || tasks.length === 0) {
+              clearSession();
+              return;
+          }
+    
+          // 3. 找到最后一个任务并判定是否活跃
+          const latestTask = tasks.sort((a, b) => new Date(b.createTime).getTime() - new Date(a.createTime).getTime())[0];
+          const isTaskActive = latestTask && ['NOT_START', 'PROCESSING'].includes(latestTask.status.toUpperCase());
+          
+          session.value.isActive = isTaskActive;
+    
+          if (session.value.isActive) {
+            // 更新会话状态
+            session.value.signTaskId = latestTask.id;
+            session.value.method = latestTask.signType.toLowerCase() as 'number' | 'qr';
+            session.value.code = latestTask.signCode;
+            session.value.endTime = latestTask.endTime;
+            
+            // 检查学生是否已签到
+            const studentStatus = await getStudentStatusApi(session.value.signTaskId as string | number, studentOfficialNumber);
+            studentHasCheckedIn.value = studentStatus.toUpperCase() === 'SIGNED';
+    
+            if (session.value.endTime) {
+              startCountdown();
+            }
+            
+          } else {
+            clearSession();
+          }
+          
+          return Promise.resolve(latestTask);
+        } catch (error) {
+          console.error('获取活跃签到失败:', error);
           clearSession();
-          return;
-      }
-      
-      const signTaskId = latestRecord.signTaskId;
-      const studentClasses = await getClassByStudentApi(studentOfficialNumber);
-      const studentClass = studentClasses.find(cls => String(cls.classId) === String(latestRecord.classId));
-      if (!studentClass) {
-          clearSession();
-          return;
-      }
-      const studentClassId = studentClass.classId;
-
-      const tasks = await getClassCheckinDetailsApi(studentClassId);
-      const activeTask = tasks.find(t => String(t.id) === String(signTaskId) && t.status.toUpperCase() === 'PROCESSING');
-      if (!activeTask) {
-          clearSession();
-          return;
-      }
-
-      const isActiveStatus = ['NOT_START', 'PROCESSING'];
-      session.value.isActive = isActiveStatus.includes(activeTask.status.toUpperCase());
-
-      if (session.value.isActive) {
-        session.value.signTaskId = signTaskId;
-        const isNumberCheckin = activeTask.signType && activeTask.signType.toUpperCase() === 'NUMBER';
-        session.value.method = isNumberCheckin ? 'number' : 'qr';
-        session.value.code = activeTask.signCode;
-        session.value.endTime = activeTask.endTime;
-        if (session.value.endTime) {
-            startCountdown();
+          uni.showToast({ title: '获取活跃签到失败', icon: 'none' });
+          return Promise.reject(error);
         }
-      } else {
-        clearSession();
-      }
-      studentHasCheckedIn.value = latestRecord.signStatus.toUpperCase() === 'SIGNED';
-      return Promise.resolve(activeTask);
-    } catch (error) {
-      clearSession();
-      uni.showToast({ title: '获取活跃签到失败', icon: 'none' });
-      return Promise.reject(error);
-    }
-  };
+      };
 
+  /**
+   * 【学生端】提交签到
+   * @param code 签到码
+   */
   const studentSubmitCheckin = async (code: string) => {
     if (!session.value.signTaskId) {
       uni.showToast({ title: '当前无签到任务', icon: 'none' });
@@ -397,23 +423,23 @@ export const useCheckinStore = defineStore('checkin', () => {
 
   return {
     session,
-    studentHasCheckedIn,
-    checkedInCount,
-    formattedRemainingTime,
-    remainingTime,
-    startCountdown,
-    stopCountdown,
-    createCheckin,
-    fetchCheckinStatus,
-    endCheckin,
-    studentFetchActiveSession,
-    studentSubmitCheckin,
-    teacherFetchActiveSession,
-    setStudentCheckedIn,
-    clearSession,
-    loadSessionFromStorage,
-    saveSessionToStorage,
-    resetStudentStatus,
-    $reset,
+	studentHasCheckedIn,
+	checkedInCount,
+	formattedRemainingTime,
+	remainingTime,
+	startCountdown,
+	stopCountdown,
+	createCheckin,
+	fetchCheckinStatus,
+	endCheckin,
+	studentFetchActiveSession,
+	studentSubmitCheckin,
+	teacherFetchActiveSession,
+	setStudentCheckedIn,
+	clearSession,
+	loadSessionFromStorage,
+	saveSessionToStorage,
+	resetStudentStatus,
+	$reset,
   };
 });

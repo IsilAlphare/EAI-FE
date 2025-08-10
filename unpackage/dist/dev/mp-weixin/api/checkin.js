@@ -21,13 +21,6 @@ const endCheckinApi = (params) => {
     data: {}
   });
 };
-const getActiveCheckinApi = (params) => {
-  return utils_request.request({
-    url: "/sign/active",
-    method: "GET",
-    params
-  });
-};
 const getClassCheckinDetailsApi = (classId) => {
   return utils_request.request({
     url: `/sign/class/${classId}`,
@@ -54,12 +47,19 @@ const getAllTeacherCheckinTasksApi = (teacherId) => {
     params: { teacherId }
   });
 };
+const getStudentStatusApi = (signTaskId, officialNumber) => {
+  return utils_request.request({
+    url: `/sign/status/student/${signTaskId}`,
+    method: "GET",
+    params: { officialNumber }
+  });
+};
 exports.createCheckinApi = createCheckinApi;
 exports.endCheckinApi = endCheckinApi;
-exports.getActiveCheckinApi = getActiveCheckinApi;
 exports.getAllTeacherCheckinTasksApi = getAllTeacherCheckinTasksApi;
 exports.getCheckinStatusApi = getCheckinStatusApi;
 exports.getClassByStudentApi = getClassByStudentApi;
 exports.getClassCheckinDetailsApi = getClassCheckinDetailsApi;
+exports.getStudentStatusApi = getStudentStatusApi;
 exports.submitCheckinApi = submitCheckinApi;
 //# sourceMappingURL=../../.sourcemap/mp-weixin/api/checkin.js.map
