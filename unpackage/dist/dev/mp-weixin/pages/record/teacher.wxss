@@ -22,60 +22,58 @@
   font-size: 32rpx;
   color: #999;
 }
-.course-group.data-v-d3091b11, .class-group.data-v-d3091b11 {
-  margin-bottom: 40rpx;
+.record-view.data-v-d3091b11 {
+  padding-bottom: 50rpx;
+}
+.course-list.data-v-d3091b11 {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+.course-item.data-v-d3091b11 {
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 10rpx rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+.course-header.data-v-d3091b11 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
 }
 .course-name.data-v-d3091b11 {
   font-size: 38rpx;
   font-weight: bold;
   color: #2E5F8A;
-  margin-bottom: 20rpx;
-  display: block;
-  border-left: 8rpx solid #7DB4D6;
-  padding-left: 15rpx;
 }
-.class-name.data-v-d3091b11 {
-  font-size: 34rpx;
-  font-weight: bold;
-  color: #333;
-  margin: 20rpx 0;
-  display: block;
-}
-.task-list.data-v-d3091b11 {
+.class-list-container.data-v-d3091b11 {
+  padding: 20rpx;
   display: flex;
   flex-direction: column;
-  gap: 20rpx;
+  gap: 10rpx;
 }
-.task-item.data-v-d3091b11 {
-  background-color: #ffffff;
-  border-radius: 16rpx;
-  padding: 30rpx;
-  box-shadow: 0 4rpx 10rpx rgba(0, 0, 0, 0.05);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-gap: 10rpx 20rpx;
-  position: relative;
+.class-item.data-v-d3091b11 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx;
+  border-bottom: 1rpx solid #f0f0f0;
 }
-.task-status.data-v-d3091b11 {
-  position: absolute;
-  top: 20rpx;
-  right: 20rpx;
+.class-item.data-v-d3091b11:last-child {
+  border-bottom: none;
+}
+.class-name.data-v-d3091b11 {
+  font-size: 32rpx;
+  color: #333;
+}
+.arrow.data-v-d3091b11 {
   font-size: 28rpx;
-  font-weight: bold;
-}
-.task-status.PROCESSING.data-v-d3091b11 {
-  color: #5CB85C;
-}
-.task-status.FINISHED.data-v-d3091b11 {
-  color: #e54d42;
-}
-.task-status.NOT_START.data-v-d3091b11 {
-  color: #7DB4D6;
-}
-.task-status.CANCELLED.data-v-d3091b11 {
   color: #999;
+  transform: rotate(90deg);
+  transition: transform 0.2s ease-in-out;
 }
-.task-info.data-v-d3091b11 {
-  font-size: 28rpx;
-  color: #666;
+.arrow.expanded.data-v-d3091b11 {
+  transform: rotate(270deg);
 }

@@ -73,6 +73,7 @@ interface StudentClass {
 }
 export type GetStudentClassesResponse = StudentClass[];
 
+
 // 获取教师所有签到任务响应
 export type GetAllTeacherCheckinTasksResponse = CreateCheckinTaskItem[];
 
@@ -88,6 +89,31 @@ interface SubmitCheckinRequest {
     type: string; // 提交的签到类型 NUMBER/QR
 
 }
+
+// 【关键新增】教师 - 获取所有课程响应
+interface TeacherCourse {
+    courseId: number;
+    courseName: string;
+    description: string;
+    startTime: string;
+    endTime: string;
+    teacherPid: number;
+    teacherNames: string[];
+    // ... 其他字段
+}
+
+export type GetAllTeacherCoursesResponse = TeacherCourse[];
+
+// 【关键新增】获取课程下的所有班级响应
+interface CourseClass {
+    classId: number;
+    className: string;
+    classTime: string;
+    stuNumber: number;
+    teacherId: number;
+    // ... 其他字段
+}
+export type GetClassesByCourseIdResponse = CourseClass[];
 
 
 // --- API 接口封装 ---
@@ -107,6 +133,23 @@ export const getCheckinStatusApi = (signTaskId: string | number): Promise<GetChe
   });
 };
 
+// 获取教师所有课程的API
+export const getAllTeacherCoursesApi = (teacherPid: string | number): Promise<GetAllTeacherCoursesResponse> => {
+    return request<GetAllTeacherCoursesResponse>({
+        url: `/course/all/teacher`,
+        method: 'GET',
+        params: { teacherPid }
+    });
+};
+
+//获取课程下的所有班级的API
+export const getClassesByCourseIdApi = (courseId: string | number): Promise<GetClassesByCourseIdResponse> => {
+    return request<GetClassesByCourseIdResponse>({
+        url: `/class/course/${courseId}`,
+        method: 'GET'
+    });
+};
+
 export const endCheckinApi = (params: EndCheckinParams): Promise<void> => {
   return request<void>({
     url: '/sign/end',
@@ -116,14 +159,14 @@ export const endCheckinApi = (params: EndCheckinParams): Promise<void> => {
   });
 };
 
-// 【关键新增】获取二维码内容的API
-export const getQrCodeApi = (signTaskId: string | number, expire: number): Promise<GetQrCodeResponse> => {
-    return request<GetQrCodeResponse>({
-        url: `/sign/qr`,
-        method: 'GET',
-        params: { signTaskId, expire }
-    });
-};
+// // 【关键新增】获取二维码内容的API
+// export const getQrCodeApi = (signTaskId: string | number, expire: number): Promise<GetQrCodeResponse> => {
+//     return request<GetQrCodeResponse>({
+//         url: `/sign/qr`,
+//         method: 'GET',
+//         params: { signTaskId, expire }
+//     });
+// };
 
 export const getActiveCheckinApi = (params: { officialNumber: string | number }): Promise<GetActiveCheckinResponse> => {
   return request<GetActiveCheckinResponse>({
@@ -148,6 +191,15 @@ export const getClassByStudentApi = (officialNumber: string | number): Promise<G
         method: 'GET'
     });
 };
+
+//获取某个具体班级信息的API
+export const getClassByClassIdApi = (classId: string | number):Promise<StudentClass> =>{
+	return request<StudentClass>({
+		url:`/class/${classId}`,
+		method: 'GET'
+	});
+};
+	
 
 export const submitCheckinApi = (data: SubmitCheckinRequest): Promise<void> => {
   return request<void>({

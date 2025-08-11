@@ -13,7 +13,8 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
     const navBarRef = common_vendor.ref(null);
     const userStore = store_user.useUserStore();
     const loading = common_vendor.ref(false);
-    const groupedRecords = common_vendor.ref({});
+    const coursesWithClasses = common_vendor.ref([]);
+    common_vendor.ref(null);
     common_vendor.onMounted(async () => {
       var _a;
       await common_vendor.nextTick$1();
@@ -25,52 +26,49 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
         if (val)
           navHeight.value = val;
       }, { immediate: true });
-      if (userStore.isLoggedIn && userStore.userInfo.role === 2) {
+      if (userStore.isLoggedIn && userStore.userInfo.role === "TEACHER") {
         loading.value = true;
-        await fetchTeacherRecords();
+        await fetchTeacherCourses();
         loading.value = false;
       }
     });
-    const fetchTeacherRecords = async () => {
+    const fetchTeacherCourses = async () => {
       const teacherId = userStore.userInfo.pid;
       if (!teacherId)
         return;
       try {
-        const allTasks = await api_checkin.getAllTeacherCheckinTasksApi(teacherId);
-        const grouped = {};
-        allTasks.forEach((task) => {
-          const courseId = task.courseId;
-          const classId = task.classId;
-          const courseName = "课程名 " + task.courseId;
-          const className = "班级名 " + task.classId;
-          if (!grouped[courseId]) {
-            grouped[courseId] = { courseName, classes: {} };
-          }
-          if (!grouped[courseId].classes[classId]) {
-            grouped[courseId].classes[classId] = { className, tasks: [] };
-          }
-          grouped[courseId].classes[classId].tasks.push(task);
-        });
-        groupedRecords.value = grouped;
+        const courses = await api_checkin.getAllTeacherCoursesApi(teacherId);
+        coursesWithClasses.value = courses.map((course) => ({
+          ...course,
+          classes: [],
+          // 预留一个空数组来存放班级
+          expanded: false
+          // 控制收起展开状态
+        }));
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/record/teacher.vue:85", "获取教师签到记录失败:", error);
-        common_vendor.index.showToast({ title: "获取记录失败", icon: "none" });
+        common_vendor.index.__f__("error", "at pages/record/teacher.vue:70", "获取教师课程失败:", error);
+        common_vendor.index.showToast({ title: "获取课程失败", icon: "none" });
       }
     };
-    const formatStatus = (status) => {
-      const statusMap = {
-        NOT_START: "未开始",
-        PROCESSING: "进行中",
-        FINISHED: "已结束",
-        CANCELLED: "已取消"
-      };
-      return statusMap[status] || "未知";
+    const toggleExpand = async (courseId) => {
+      const course = coursesWithClasses.value.find((c) => c.courseId === courseId);
+      if (course) {
+        course.expanded = !course.expanded;
+        if (course.expanded && course.classes.length === 0) {
+          try {
+            const classes = await api_checkin.getClassesByCourseIdApi(courseId);
+            course.classes = classes;
+          } catch (error) {
+            common_vendor.index.__f__("error", "at pages/record/teacher.vue:85", "获取班级列表失败:", error);
+            common_vendor.index.showToast({ title: "获取班级失败", icon: "none" });
+          }
+        }
+      }
     };
-    const formatTime = (time) => {
-      if (!time)
-        return "不限";
-      const date = new Date(time);
-      return date.toLocaleString();
+    const navigateToClassDetails = (classId) => {
+      common_vendor.index.navigateTo({
+        url: `/pages/record/teacher-class-details?classId=${classId}`
+      });
     };
     return (_ctx, _cache) => {
       return common_vendor.e({
@@ -82,35 +80,27 @@ const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
           showBack: true
         }),
         c: loading.value
-      }, loading.value ? {} : Object.keys(groupedRecords.value).length > 0 ? {
-        e: common_vendor.f(groupedRecords.value, (course, courseId, i0) => {
-          return {
+      }, loading.value ? {} : coursesWithClasses.value.length > 0 ? {
+        e: common_vendor.f(coursesWithClasses.value, (course, k0, i0) => {
+          return common_vendor.e({
             a: common_vendor.t(course.courseName),
-            b: common_vendor.f(course.classes, (cls, classId, i1) => {
+            b: course.expanded ? 1 : "",
+            c: common_vendor.o(($event) => toggleExpand(course.courseId), course.courseId),
+            d: course.expanded
+          }, course.expanded ? {
+            e: common_vendor.f(course.classes, (cls, k1, i1) => {
               return {
                 a: common_vendor.t(cls.className),
-                b: common_vendor.f(cls.tasks, (task, k2, i2) => {
-                  return {
-                    a: common_vendor.t(formatStatus(task.status)),
-                    b: common_vendor.n(task.status),
-                    c: common_vendor.t(task.signCode),
-                    d: common_vendor.t(task.signType),
-                    e: common_vendor.t(task.totalNumber),
-                    f: common_vendor.t(task.signedNumber),
-                    g: common_vendor.t(formatTime(task.createTime)),
-                    h: common_vendor.t(formatTime(task.endTime)),
-                    i: task.id
-                  };
-                }),
-                c: classId
+                b: cls.classId,
+                c: common_vendor.o(($event) => navigateToClassDetails(cls.classId), cls.classId)
               };
-            }),
-            c: courseId
-          };
+            })
+          } : {}, {
+            f: course.courseId
+          });
         })
       } : {}, {
-        d: Object.keys(groupedRecords.value).length > 0,
-        f: navHeight.value + "px"
+        d: coursesWithClasses.value.length > 0
       });
     };
   }

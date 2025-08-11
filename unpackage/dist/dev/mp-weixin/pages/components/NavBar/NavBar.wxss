@@ -10,7 +10,7 @@
   flex-direction: column;
   border-bottom-left-radius: 30rpx;
   border-bottom-right-radius: 30rpx;
-  overflow: hidden; /* 防止子元素溢出圆角 */
+  overflow: hidden;
 }
 .status-bar.data-v-2921a85e {
   background-color: #ffffff;
@@ -21,7 +21,6 @@
   align-items: center;
   background-color: #ffffff;
   flex-shrink: 0;
-  /* 这个区域为胶囊按钮预留空间 */
 }
 .back.data-v-2921a85e {
   font-size: 36rpx;
@@ -43,8 +42,6 @@
   background-color: #e0e0e0;
   border-bottom-left-radius: 20rpx;
   border-bottom-right-radius: 20rpx;
-  /* flex-shrink: 0; */
-  /* overflow: hidden; */
 }
 .navbar-left.data-v-2921a85e {
   display: flex;
@@ -55,10 +52,8 @@
   height: 64rpx;
   border-radius: 6rpx;
   margin-right: 12rpx;
-  background-color: #f5f5f5; /* 加载时的背景色 */
+  background-color: #f5f5f5;
 }
-
-/* 彩色标题样式 */
 .title-container.data-v-2921a85e {
   display: flex;
   align-items: center;
@@ -68,31 +63,29 @@
   font-weight: 600;
   line-height: 1;
 }
-
-/* 每个字母的颜色 */
 .letter-s.data-v-2921a85e {
-  color: #F39C12; /* 橙色 */
+  color: #F39C12;
 }
 .letter-e1.data-v-2921a85e {
-  color: #5DADE2; /* 浅蓝色 */
+  color: #5DADE2;
 }
 .letter-e2.data-v-2921a85e {
-  color: #58D68D; /* 绿色 */
+  color: #58D68D;
 }
 .letter-c.data-v-2921a85e {
-  color: #3498DB; /* 深蓝色 */
+  color: #3498DB;
 }
 .letter-o.data-v-2921a85e {
-  color: #F39C12; /* 橙色 */
+  color: #F39C12;
 }
 .letter-d.data-v-2921a85e {
-  color: #5DADE2; /* 浅蓝色 */
+  color: #5DADE2;
 }
 .letter-e3.data-v-2921a85e {
-  color: #58D68D; /* 绿色 */
+  color: #58D68D;
 }
 .letter-r.data-v-2921a85e {
-  color: #3498DB; /* 深蓝色 */
+  color: #3498DB;
 }
 .date.data-v-2921a85e {
   font-size: 26rpx;

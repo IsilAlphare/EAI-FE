@@ -17,6 +17,7 @@ if (!Math) {
   "./pages/record/index.js";
   "./pages/record/teacher.js";
   "./pages/record/student.js";
+  "./pages/record/teacher-class-details.js";
 }
 const _sfc_main = {
   __name: "App",

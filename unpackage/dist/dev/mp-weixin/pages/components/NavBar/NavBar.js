@@ -1,6 +1,6 @@
 "use strict";
 const common_vendor = require("../../../common/vendor.js");
-const _sfc_main = {
+const _sfc_main = /* @__PURE__ */ common_vendor.defineComponent({
   __name: "NavBar",
   setup(__props, { expose: __expose }) {
     const currentDate = common_vendor.ref("");
@@ -8,7 +8,7 @@ const _sfc_main = {
     const capsuleAreaHeight = common_vendor.ref(44);
     const contentHeight = common_vendor.ref(50);
     const totalHeight = common_vendor.ref(100);
-    const isHomePage = common_vendor.ref(false);
+    const showBack = common_vendor.ref(false);
     const getCurrentDate = () => {
       const now = /* @__PURE__ */ new Date();
       const year = now.getFullYear();
@@ -30,24 +30,36 @@ const _sfc_main = {
         totalHeight.value = statusBarHeight.value + capsuleAreaHeight.value + contentHeight.value + 2;
       }
     };
-    const checkIfHomePage = () => {
+    const checkShowBack = () => {
+      const noBackButtonPages = [
+        "pages/index/index",
+        "pages/login/index",
+        "pages/welcome/index"
+      ];
       const pages = getCurrentPages();
-      if (!pages || pages.length === 0) {
-        isHomePage.value = true;
-        return;
+      if (pages && pages.length > 0) {
+        const currentPage = pages[pages.length - 1];
+        showBack.value = pages.length > 0 && !noBackButtonPages.includes(currentPage.route);
+      } else {
+        showBack.value = false;
       }
-      const currentPage = pages[pages.length - 1];
-      isHomePage.value = currentPage.route === "pages/index/index";
     };
-    const goHome = () => {
-      common_vendor.index.reLaunch({
-        url: "/pages/index/index"
+    const goBack = () => {
+      common_vendor.index.navigateBack({
+        delta: 1,
+        fail: () => {
+          common_vendor.index.reLaunch({
+            url: "/pages/index/index"
+          });
+        }
       });
     };
     common_vendor.onMounted(() => {
       getCurrentDate();
       getSystemInfo();
-      checkIfHomePage();
+      common_vendor.nextTick$1(() => {
+        checkShowBack();
+      });
     });
     __expose({
       totalNavHeight: totalHeight
@@ -55,9 +67,9 @@ const _sfc_main = {
     return (_ctx, _cache) => {
       return common_vendor.e({
         a: statusBarHeight.value + "px",
-        b: !isHomePage.value
-      }, !isHomePage.value ? {
-        c: common_vendor.o(goHome)
+        b: showBack.value
+      }, showBack.value ? {
+        c: common_vendor.o(goBack)
       } : {}, {
         d: capsuleAreaHeight.value + "px",
         e: common_vendor.t(currentDate.value),
@@ -65,7 +77,7 @@ const _sfc_main = {
       });
     };
   }
-};
+});
 const Component = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["__scopeId", "data-v-2921a85e"]]);
 wx.createComponent(Component);
 //# sourceMappingURL=../../../../.sourcemap/mp-weixin/pages/components/NavBar/NavBar.js.map
